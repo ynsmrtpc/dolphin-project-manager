@@ -1,9 +1,133 @@
 # Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
-# To fill it in, ask your agent: "Use the dolphin skill to fill in .dolphin.yml".
 version: 1
-status: planning
-milestones: []
-tasks: []
-decisions: []
-risks: []
+updated_at: 2026-12-22T13:03:14Z
+summary: |
+  GitHub depolarını tek panoda takip etmeyi sağlayan proje yöneticisi. Her proje için
+  **not**, **görev**, **commit geçmişi** ve **PR/issue** listesi sunar; projenin gidişatını
+  AI agent'ların yazdığı `.dolphin.yml` dosyasından okur.
+
+  Next.js 16, SQLite ve Tailwind CSS ile yazıldı. Türkçe ve İngilizce kullanılabilir.
+status: active
+phase: Agent ile proje takibi
+focus: Gidişat sekmesi ve depoya kurulum butonunun ilk kullanımı
+milestones:
+  - id: m1
+    title: Temel proje yöneticisi
+    status: done
+  - id: m2
+    title: Agent ile proje takibi
+    status: in_progress
+  - id: m3
+    title: Terminalden kurulum
+    status: todo
+tasks:
+  - id: t1
+    title: GitHub ile giriş ve şifreli token saklama
+    status: done
+    priority: high
+    milestone: m1
+  - id: t2
+    title: Depo seçimi ve proje panosu
+    status: done
+    priority: high
+    milestone: m1
+  - id: t3
+    title: Markdown destekli notlar ve proje özeti
+    status: done
+    milestone: m1
+  - id: t4
+    title: Öncelikli görevler, toplu düzenleme ve başlık düzenleme
+    status: done
+    milestone: m1
+  - id: t5
+    title: TODO.md dosyasından önizlemeli görev aktarma
+    status: done
+    milestone: m1
+  - id: t6
+    title: Commit geçmişi ve commit detayı
+    status: done
+    milestone: m1
+  - id: t7
+    title: PR ve issue listesi, görevden issue açma
+    status: done
+    milestone: m1
+  - id: t8
+    title: Depo arşivleme, kalıcı silme ve kayıp depo takibi
+    status: done
+    milestone: m1
+  - id: t9
+    title: Komut paleti ile arama
+    status: done
+    milestone: m1
+  - id: t10
+    title: Türkçe ve İngilizce arayüz
+    status: done
+    milestone: m1
+  - id: t11
+    title: PWA desteği ve çevrimdışı sayfası
+    status: done
+    milestone: m1
+  - id: t12
+    title: Docker ve Nixpacks yayın ayarları
+    status: done
+    milestone: m1
+  - id: t13
+    title: .dolphin.yml biçimi, doğrulaması ve agent skill'i
+    status: done
+    priority: high
+    milestone: m2
+  - id: t14
+    title: Gidişat sekmesi
+    status: done
+    priority: high
+    milestone: m2
+  - id: t15
+    title: Skill'i pull request ile depoya kuran buton
+    status: done
+    priority: high
+    milestone: m2
+    note: İlk gerçek kurulum bu depoda PR 1 ile yapıldı.
+  - id: t16
+    title: Üretimde veritabanı bağlantısını tekilleştirme
+    status: todo
+    priority: high
+    note: Koda göre üretimde her erişim yeni bağlantı açıyor. Önce testle doğrulanmalı.
+  - id: t17
+    title: Ana sayfada proje ilerlemesini gösterme
+    status: todo
+    priority: low
+    milestone: m2
+    note: Fikir aşamasında.
+  - id: t18
+    title: npx dolphinpm init komutu
+    status: todo
+    milestone: m3
+    note: Kurulum butonuyla aynı şablonları kullanacak.
+  - id: t19
+    title: Dolphin'de tamamlanan görevi .dolphin.yml dosyasına geri yazma
+    status: todo
+    priority: low
+    note: Fikir aşamasında. Çakışma riski nedeniyle sona bırakıldı.
+decisions:
+  - id: d1
+    title: Kurulum önce uygulamadaki butonla, npx komutu sonra
+    date: 2026-12-22
+    reason: Buton terminal gerektirmediği için kullanıcıyı daha az uğraştırıyor.
+  - id: d2
+    title: Kurulum ana dala yazmaz, pull request açar
+    date: 2026-12-22
+    reason: Birleştirme kararı kullanıcıda kalır.
+  - id: d3
+    title: Agent görevleri kullanıcının kendi görevlerinden ayrı tutulur
+    date: 2026-12-22
+    reason: Dosyadan okuma, elle eklenen not ve görevleri etkilemesin.
+risks:
+  - id: r1
+    title: Üretimde veritabanı işlemleri atomik olmayabilir
+    severity: high
+    mitigation: t16 ile bağlantı süreç başına bir kez açılacak.
+  - id: r2
+    title: Agent dosyayı güncellemeyi unutursa durum eskir
+    severity: normal
+    mitigation: AGENTS.md hatırlatması eklendi, son güncelleme zamanı sekmede görünüyor.
 notes: []
