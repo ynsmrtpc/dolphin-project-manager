@@ -7,3 +7,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- dolphin:start -->
+## Project status (Dolphin)
+
+`.dolphin.yml` is the project status file. When you finish work that completes, adds,
+blocks or changes a task, milestone, decision or risk, update it before you report back.
+Follow `.agents/skills/dolphin/SKILL.md` for the format. Never put secrets in it.
+<!-- dolphin:end -->
