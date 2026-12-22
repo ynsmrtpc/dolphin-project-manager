@@ -120,6 +120,11 @@ function migrate(db: Database.Database) {
   addColumn(db, "repos", "missing_since", "TEXT");
   addColumn(db, "repos", "archived_at", "TEXT");
 
+  // Depodaki .dolphin.yml dosyasinin son gecerli hali ve varsa guncel hatalari (JSON).
+  addColumn(db, "repos", "dolphin_data", "TEXT");
+  addColumn(db, "repos", "dolphin_errors", "TEXT");
+  addColumn(db, "repos", "dolphin_synced_at", "TEXT");
+
   // Bir gorevden acilan GitHub issue'sunun izi.
   addColumn(db, "todos", "import_batch", "TEXT");
   addColumn(db, "todos", "issue_number", "INTEGER");
@@ -215,6 +220,9 @@ export type RepoRow = {
   archived_at: string | null;
   /** GitHub listesinde artik gorunmuyorsa ilk fark edildigi an. */
   missing_since: string | null;
+  dolphin_data: string | null;
+  dolphin_errors: string | null;
+  dolphin_synced_at: string | null;
 };
 
 export type NoteRow = {

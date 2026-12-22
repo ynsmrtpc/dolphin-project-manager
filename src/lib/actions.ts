@@ -5,6 +5,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
 import { db, type RepoRow } from "@/lib/db";
+import { installDolphin } from "@/lib/dolphin/install";
+import { syncDolphin } from "@/lib/dolphin/sync";
 import { nowIso } from "@/lib/time";
 import {
   GithubError,
@@ -410,7 +412,7 @@ export async function refreshIssues(repoId: number) {
 
 /**
  * Bir gorevden GitHub issue'su acar.
- * Uygulamanin GitHub'da yazma yapan tek islemi; her zaman kullanici onayiyla calisir.
+ * GitHub'da yazma yapar; her zaman kullanici onayiyla calisir.
  */
 export async function createIssueFromTodo(
   todoId: number,
@@ -479,6 +481,69 @@ export async function createIssueFromTodo(
           : status === 410
             ? t("issueDialog.disabled")
             : githubErrorMessage(t, error, t("issueDialog.failed")),
+    };
+  }
+}
+
+/* ------------------------------ .dolphin.yml ---------------------------- */
+
+/** Kullanicinin elle tetikledigi okuma. */
+export async function refreshDolphin(repoId: number) {
+  const user = await requireUser();
+  const repo = await ownedRepo(repoId);
+  const t = await getT();
+
+  try {
+    await syncDolphin(user.access_token, repo);
+    revalidatePath(`/projects/${repo.id}`);
+    return { ok: true as const, message: t("dolphin.refreshed") };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: githubErrorMessage(t, error, t("dolphin.loadError")),
+    };
+  }
+}
+
+/**
+ * Skill ve durum dosyasini depoya ekleyen bir pull request acar.
+ * GitHub'da yazma yapar; her zaman kullanici onayiyla calisir.
+ */
+export async function installDolphinSkill(repoId: number) {
+  const user = await requireUser();
+  const repo = await ownedRepo(repoId);
+  const t = await getT();
+
+  try {
+    const result = await installDolphin(user.access_token, repo.full_name, {
+      title: t("dolphin.prTitle"),
+      body: t("dolphin.prBody"),
+    });
+
+    switch (result.status) {
+      case "created":
+      case "alreadyOpen":
+        return {
+          ok: true as const,
+          message: t(`dolphin.${result.status}`, { number: result.number }),
+          url: result.url,
+        };
+      case "upToDate":
+        return { ok: true as const, message: t("dolphin.upToDate"), url: null };
+      default:
+        return { ok: false as const, message: t(`dolphin.${result.status}`) };
+    }
+  } catch (error) {
+    const denied =
+      error instanceof GithubError &&
+      !error.rateLimited &&
+      (error.status === 403 || error.status === 404);
+
+    return {
+      ok: false as const,
+      message: denied
+        ? t("dolphin.noPermission")
+        : githubErrorMessage(t, error, t("dolphin.installFailed")),
     };
   }
 }

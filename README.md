@@ -10,7 +10,7 @@ her proje için **not** al, **todo** yaz ve **commit geçmişini** incele.
 - **Inter** (next/font ile yerel barındırma) + **Lucide** ikonları
 - **PWA** — manifest, maskable ikonlar, service worker ve çevrimdışı sayfası
 - **İki dil** — Türkçe ve İngilizce, çerez tabanlı (URL'de dil öneki yok)
-- **Vitest** — 170 test; sunucu action'ları, veritabanı ve GitHub katmanı dahil
+- **Vitest** — 196 test; sunucu action'ları, veritabanı ve GitHub katmanı dahil
 - Port ve tüm ayarlar `.env` dosyasından
 
 ## Kurulum
@@ -52,6 +52,8 @@ DATABASE_PATH=./data/dolphin.db
   Sekme açıldığında önbellek bundan eskiyse GitHub'dan tazelenir; zamanlanmış iş yoktur.
 - `REPO_SYNC_TTL_MINUTES` — depo meta verisi (yıldız, açıklama, son push) için tazelik
   süresi (varsayılan 720 = 12 saat). Tek istekle tüm depolar güncellenir.
+- `DOLPHIN_SYNC_TTL_MINUTES` — depodaki `.dolphin.yml` için tazelik süresi (varsayılan 10).
+  Gidişat sekmesi açıldığında okunan durum bundan eskiyse GitHub'dan tazelenir.
 - `ARCHIVE_RETENTION_DAYS` — arşivdeki depo bu kadar gün sonra notları ve görevleriyle
   birlikte kalıcı olarak silinir (varsayılan 30). `0` yazılırsa otomatik silme kapanır.
   Temizlik zamanlanmış bir işle değil, sayfa açılışlarında yapılır.
@@ -115,7 +117,7 @@ sahip olmak zorunda, ayrıca bir test iki sözlüğün eşitliğini doğrular.
 3. **/** — Seçtiğin repolar liste hâlinde; açık todo ve not sayaçlarıyla birlikte.
 4. **Ctrl+K** — komut paleti: projeler, notlar, görevler ve issue/PR'lar arasında arama
    ve hızlı geçiş.
-5. **/projects/[id]** — Dört sekme:
+5. **/projects/[id]** — Beş sekme:
    - **Notlar** — başlık + markdown içerik (tablo, kod bloğu, liste), düzenleme,
      sabitleme, silme.
    - **Todo** — öncelikli (yüksek/normal/düşük) görevler, tamamlananları temizleme.
@@ -129,6 +131,8 @@ sahip olmak zorunda, ayrıca bir test iki sözlüğün eşitliğini doğrular.
    - **Git geçmişi** — dal seçici + sayfalı commit listesi. Bir commit'e tıklayınca
      açılan modal; tam mesaj, yazar, üst commit'ler, +/- istatistikleri ve dosya
      bazında diff gösterir.
+   - **Gidişat** — depodaki `.dolphin.yml` dosyasından okunan proje durumu
+     (bkz. [AI agent ile proje takibi](#ai-agent-ile-proje-takibi)).
 
    Sekmelerin üstünde **Özet** paneli vardır: markdown yazabilir veya
    **README'den aktar** ile deponun README dosyasını çekebilirsin. Todo sekmesindeki
@@ -136,9 +140,28 @@ sahip olmak zorunda, ayrıca bir test iki sözlüğün eşitliğini doğrular.
    maddelerini **önizleme olarak listeler** (zaten ekli olanlar işaretsiz gelir); hangilerini
    ekleyeceğini sen seçersin. Aktarımdan sonra tek tıkla **geri alabilirsin**.
 
+## AI agent ile proje takibi
+
+AI agent'lar projenin durumunu depodaki `.dolphin.yml` dosyasına yazar; Dolphin bu dosyayı
+varsayılan daldan okuyup **Gidişat** sekmesinde gösterir. Dolphin dosyayı değiştirmez, notlarına
+ve görevlerine de dokunmaz.
+
+1. **Gidişat** sekmesinde **Dolphin'i bu depoya kur** düğmesine bas. Onaylarsan depoda bir pull
+   request açılır; ana dala doğrudan yazılmaz. Eklenen dosyalar:
+   - `.dolphin.yml` — boş durum dosyası (varsa dokunulmaz)
+   - `.claude/skills/dolphin/SKILL.md` ve `.agents/skills/dolphin/SKILL.md` — agent talimatı
+   - `AGENTS.md` / `CLAUDE.md` — işaretli kısa bir hatırlatma bloğu (mevcut içerik korunur)
+2. Pull request'i birleştir, sonra agent'ına şunu yaz:
+   *dolphin skill'ini kullanarak .dolphin.yml dosyasını doldur*.
+3. Değişikliği push et. Sekme açıldığında durum okunur.
+
+Dosya geçersizse son geçerli durum korunur ve hatalar yerleriyle listelenir. Biçim
+`src/lib/dolphin/format.ts`, kurulan metinler `src/lib/dolphin/templates.ts` içindedir; ikisi
+birlikte değişmeli (bir test skill'deki örneği ayrıştırıcıdan geçirir).
+
 ## Testler
 
-`npm test` 170 testi çalıştırır. Suit iki katmandan oluşur:
+`npm test` 196 testi çalıştırır. Suit iki katmandan oluşur:
 
 **Saf mantık** — markdown ayrıştırma, tarih biçimlendirme (SQLite'ın Z taşımayan eski
 damgaları dahil), token şifreleme, çeviri ve GitHub hata sınıflandırması.
@@ -213,6 +236,7 @@ src/
     session.ts   oturum yönetimi
     github.ts    GitHub REST çağrıları + hata sınıflandırma
     issues.ts    issue/PR önbelleği ve senkronu
+    dolphin/     .dolphin.yml biçimi, skill şablonları, kurulum ve okuma
     repos.ts     depo meta verisi senkronu
     time.ts      tek biçim zaman damgası
     actions.ts   server action'lar

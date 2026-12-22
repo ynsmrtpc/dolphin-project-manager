@@ -17,6 +17,13 @@ export type GithubRepo = {
   open_issues_count: number;
   pushed_at: string | null;
   updated_at: string | null;
+  permissions?: { push: boolean };
+};
+
+export type GithubPull = {
+  number: number;
+  html_url: string;
+  head: { ref: string; repo: { full_name: string } | null };
 };
 
 export type GithubCommit = {
@@ -161,6 +168,7 @@ async function ghFetch<T>(
     );
   }
 
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -236,8 +244,7 @@ export function fetchIssues(
 }
 
 /**
- * Yeni bir issue acar. Tek yazma islemi budur ve yalnizca kullanici
- * onay verdiginde cagrilir.
+ * Yeni bir issue acar. Yalnizca kullanici onay verdiginde cagrilir.
  */
 export function createIssue(
   token: string,
@@ -307,4 +314,97 @@ export async function fetchTodoFile(token: string, fullName: string) {
     if (content !== null) return { path, content };
   }
   return null;
+}
+
+/* ---------------------- Dal ve pull request (yazma) ---------------------- */
+
+function sendJson<T>(token: string, path: string, body: unknown) {
+  return ghFetch<T>(path, token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function fetchOpenPulls(token: string, fullName: string) {
+  return ghFetch<GithubPull[]>(`/repos/${fullName}/pulls?state=open&per_page=100`, token);
+}
+
+export type BranchHead = { commitSha: string; treeSha: string };
+
+/** Dalin son commit'i; depoda hic commit yoksa null. */
+export async function fetchBranchHead(
+  token: string,
+  fullName: string,
+  branch: string,
+): Promise<BranchHead | null> {
+  const path = branch.split("/").map(encodeURIComponent).join("/");
+
+  try {
+    const ref = await ghFetch<{ object: { sha: string } }>(
+      `/repos/${fullName}/git/ref/heads/${path}`,
+      token,
+    );
+    const commit = await ghFetch<{ tree: { sha: string } }>(
+      `/repos/${fullName}/git/commits/${ref.object.sha}`,
+      token,
+    );
+    return { commitSha: ref.object.sha, treeSha: commit.tree.sha };
+  } catch (error) {
+    // GitHub bos depoda 409, dal yoksa 404 doner.
+    if (error instanceof GithubError && (error.status === 409 || error.status === 404)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function fetchRootEntries(token: string, fullName: string, treeSha: string) {
+  const tree = await ghFetch<{ tree: { path: string; mode: string }[] }>(
+    `/repos/${fullName}/git/trees/${treeSha}`,
+    token,
+  );
+  return tree.tree;
+}
+
+/** Dosyalari tek commit'te yazip yeni bir dal olusturur. */
+export async function createBranchWithFiles(
+  token: string,
+  fullName: string,
+  input: {
+    branch: string;
+    head: BranchHead;
+    message: string;
+    files: { path: string; content: string }[];
+  },
+) {
+  const git = `/repos/${fullName}/git`;
+
+  const tree = await sendJson<{ sha: string }>(token, `${git}/trees`, {
+    base_tree: input.head.treeSha,
+    tree: input.files.map((file) => ({ ...file, mode: "100644", type: "blob" })),
+  });
+  const commit = await sendJson<{ sha: string }>(token, `${git}/commits`, {
+    message: input.message,
+    tree: tree.sha,
+    parents: [input.head.commitSha],
+  });
+  await sendJson(token, `${git}/refs`, {
+    ref: `refs/heads/${input.branch}`,
+    sha: commit.sha,
+  });
+}
+
+export function createPull(
+  token: string,
+  fullName: string,
+  input: { title: string; body: string; head: string; base: string },
+) {
+  return sendJson<GithubPull>(token, `/repos/${fullName}/pulls`, input);
+}
+
+export function deleteBranch(token: string, fullName: string, branch: string) {
+  return ghFetch<void>(`/repos/${fullName}/git/refs/heads/${branch}`, token, {
+    method: "DELETE",
+  });
 }

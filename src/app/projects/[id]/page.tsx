@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowUpRight,
   ChevronRight,
+  Gauge,
   GitCommitVertical,
   GitPullRequest,
   ListChecks,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
+import { DolphinSection } from "@/components/project/DolphinSection";
 import { HistorySection } from "@/components/project/HistorySection";
 import { IssuesSection } from "@/components/project/IssuesSection";
 import { NotesPanel } from "@/components/project/NotesPanel";
@@ -34,6 +36,7 @@ const TABS = [
   { key: "todos", labelKey: "project.tabTodos", icon: ListChecks },
   { key: "history", labelKey: "project.tabHistory", icon: GitCommitVertical },
   { key: "issues", labelKey: "project.tabIssues", icon: GitPullRequest },
+  { key: "progress", labelKey: "project.tabProgress", icon: Gauge },
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
@@ -231,6 +234,12 @@ export default async function ProjectPage({
             repo={repo}
             state={issueState}
           />
+        </Suspense>
+      ) : null}
+
+      {tab === "progress" ? (
+        <Suspense fallback={<SectionSkeleton />}>
+          <DolphinSection token={user.access_token} repo={repo} />
         </Suspense>
       ) : null}
 
