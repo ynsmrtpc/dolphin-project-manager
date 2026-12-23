@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "@/lib/db";
 import { count, reset, seedNote, seedRepo, seedTodo, seedUser } from "@/test/support";
@@ -112,5 +112,44 @@ describe("benzersizlik kısıtları", () => {
     seedRepo(db, a.id, { githubRepoId: 42 });
     expect(() => seedRepo(db, b.id, { githubRepoId: 42 })).not.toThrow();
     expect(count(db, "repos")).toBe(2);
+  });
+});
+
+/** Bağlantı her erişimde yeniden açılırsa transaction diğer yazmaları kapsamaz. */
+describe("üretimde bağlantı", () => {
+  const shared = globalThis.__dolphinDb;
+
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "production");
+    globalThis.__dolphinDb = undefined;
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    if (globalThis.__dolphinDb !== shared) globalThis.__dolphinDb?.close();
+    globalThis.__dolphinDb = shared;
+  });
+
+  it("tek bağlantı kullanılır", () => {
+    db.exec(`CREATE TEMP TABLE yalnizca_bu_baglanti (id INTEGER)`);
+    // Geçici tablo yalnızca onu açan bağlantıda görünür.
+    expect(() => db.prepare(`SELECT * FROM yalnizca_bu_baglanti`).all()).not.toThrow();
+  });
+
+  it("yarıda kalan işlem hiçbir şey yazmaz", () => {
+    const user = seedUser(db);
+    const insert = db.prepare(
+      `INSERT INTO repos (user_id, github_repo_id, full_name, name, owner, html_url)
+       VALUES (?, 1, 'tester/a', 'a', 'tester', 'https://example.com')`,
+    );
+
+    expect(() =>
+      db.transaction(() => {
+        insert.run(user.id);
+        throw new Error("yarıda kaldı");
+      })(),
+    ).toThrow("yarıda kaldı");
+
+    expect(count(db, "repos")).toBe(0);
   });
 });

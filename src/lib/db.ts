@@ -6,7 +6,7 @@ import { encryptSecret, isEncrypted } from "@/lib/crypto";
 import { env } from "@/lib/env";
 
 declare global {
-  // Dev modunda hot reload sirasinda tek bir baglanti kullanilsin diye.
+  // Surec basina tek baglanti; globalThis sayesinde dev'deki hot reload'da da korunur.
   var __dolphinDb: Database.Database | undefined;
 }
 
@@ -125,8 +125,9 @@ function migrate(db: Database.Database) {
   addColumn(db, "repos", "dolphin_errors", "TEXT");
   addColumn(db, "repos", "dolphin_synced_at", "TEXT");
 
-  // Bir gorevden acilan GitHub issue'sunun izi.
+  // Kaldirilan TODO.md aktariminin izi; eski kayitlar bozulmasin diye kolon duruyor.
   addColumn(db, "todos", "import_batch", "TEXT");
+  // Bir gorevden acilan GitHub issue'sunun izi.
   addColumn(db, "todos", "issue_number", "INTEGER");
   addColumn(db, "todos", "issue_url", "TEXT");
 }
@@ -155,7 +156,7 @@ function addColumn(
 ) {
   /**
    * PRAGMA okuma ve ALTER TABLE arasinda baska bir surec ayni migration'i
-   * calistirabilir (orn. Coolify'da coklu worker). Transaction + EXCLUSIVE
+   * calistirabilir (orn. PM2 ile coklu worker). Transaction + EXCLUSIVE
    * kilit ile atomik yapiyoruz.
    */
   const run = db.transaction(() => {
@@ -168,13 +169,13 @@ function addColumn(
   run.exclusive();
 }
 
+/**
+ * Baglanti her ortamda saklanmali: transaction yalnizca kendi baglantisindaki
+ * yazmalari kapsar, ayri baglantilarda "ya hepsi ya hicbiri" garantisi kalmaz.
+ */
 function getDb(): Database.Database {
-  if (globalThis.__dolphinDb) return globalThis.__dolphinDb;
-  const conn = createConnection();
-  if (process.env.NODE_ENV !== "production") {
-    globalThis.__dolphinDb = conn;
-  }
-  return conn;
+  globalThis.__dolphinDb ??= createConnection();
+  return globalThis.__dolphinDb;
 }
 
 /**
