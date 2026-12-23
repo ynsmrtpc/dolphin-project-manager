@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, ChevronRight, Lock, Search, Star } from "lucide-react";
 
 import { fadeUp, reducedFade, staggerContainer } from "@/components/motion/motion-presets";
-import { formatRelative } from "@/lib/format";
+import type { DolphinOverview } from "@/lib/dolphin/format";
+import { formatPercent, formatRelative } from "@/lib/format";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { languageColor } from "@/lib/languages";
 
@@ -23,8 +24,11 @@ export type ProjectRow = {
   pushed_at: string | null;
   missing_since: string | null;
   note_count: number;
+  /** Kullanicinin kendi gorevleri + durum dosyasindaki gorevler. */
   open_todos: number;
   done_todos: number;
+  /** Durum dosyasi yoksa null. */
+  dolphin: DolphinOverview | null;
 };
 
 type Sort = "pushed" | "todos" | "name";
@@ -137,6 +141,13 @@ export function ProjectList({ projects }: { projects: ProjectRow[] }) {
                       {project.description ?? t("projectList.noDescription")}
                     </p>
 
+                    {project.dolphin?.focus ? (
+                      <p className="mt-1 truncate text-[12.5px] leading-relaxed">
+                        <span className="text-base-content/45">{t("projectList.focus")}: </span>
+                        {project.dolphin.focus}
+                      </p>
+                    ) : null}
+
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-base-content/45">
                       {project.language ? (
                         <span className="flex items-center gap-1.5">
@@ -155,8 +166,24 @@ export function ProjectList({ projects }: { projects: ProjectRow[] }) {
                         </span>
                       ) : null}
                       <span>{formatRelative(project.pushed_at, locale)}</span>
+                      {project.dolphin && project.dolphin.blocked > 0 ? (
+                        <span className="text-warning">
+                          {t("projectList.blocked", { count: project.dolphin.blocked })}
+                        </span>
+                      ) : null}
                     </div>
+
+                    {project.dolphin && project.dolphin.total > 0 ? (
+                      <Progress overview={project.dolphin} className="mt-2.5 sm:hidden" />
+                    ) : null}
                   </div>
+
+                  {project.dolphin && project.dolphin.total > 0 ? (
+                    <Progress
+                      overview={project.dolphin}
+                      className="hidden w-36 shrink-0 sm:block"
+                    />
+                  ) : null}
 
                   <div className="hidden shrink-0 items-center gap-5 text-[12px] sm:flex">
                     <Counter
@@ -178,6 +205,35 @@ export function ProjectList({ projects }: { projects: ProjectRow[] }) {
         </motion.ul>
       )}
     </section>
+  );
+}
+
+function Progress({
+  overview,
+  className,
+}: {
+  overview: DolphinOverview;
+  className: string;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const { done, total, percent } = overview;
+
+  return (
+    <div className={className}>
+      <div className="tabular mb-1.5 flex justify-between text-[11.5px]">
+        <span className="font-medium">{formatPercent(percent, locale)}</span>
+        <span className="text-base-content/45">
+          {done}/{total}
+        </span>
+      </div>
+      <progress
+        className="progress progress-accent block h-1 w-full"
+        value={done}
+        max={total}
+        aria-label={t("projectList.progressAria", { done, total })}
+      />
+    </div>
   );
 }
 

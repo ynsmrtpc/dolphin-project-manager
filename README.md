@@ -10,7 +10,7 @@ her proje için **not** al, **todo** yaz ve **commit geçmişini** incele.
 - **Inter** (next/font ile yerel barındırma) + **Lucide** ikonları
 - **PWA** — manifest, maskable ikonlar, service worker ve çevrimdışı sayfası
 - **İki dil** — Türkçe ve İngilizce, çerez tabanlı (URL'de dil öneki yok)
-- **Vitest** — 196 test; sunucu action'ları, veritabanı ve GitHub katmanı dahil
+- **Vitest** — 191 test; sunucu action'ları, veritabanı ve GitHub katmanı dahil
 - Port ve tüm ayarlar `.env` dosyasından
 
 ## Kurulum
@@ -53,7 +53,8 @@ DATABASE_PATH=./data/dolphin.db
 - `REPO_SYNC_TTL_MINUTES` — depo meta verisi (yıldız, açıklama, son push) için tazelik
   süresi (varsayılan 720 = 12 saat). Tek istekle tüm depolar güncellenir.
 - `DOLPHIN_SYNC_TTL_MINUTES` — depodaki `.dolphin.yml` için tazelik süresi (varsayılan 10).
-  Gidişat sekmesi açıldığında okunan durum bundan eskiyse GitHub'dan tazelenir.
+  Proje sayfası veya ana sayfa açıldığında okunan durum bundan eskiyse GitHub'dan tazelenir.
+  Dolphin kurulu olmayan depolar ana sayfadan yalnızca yeni push görülünce yoklanır.
 - `ARCHIVE_RETENTION_DAYS` — arşivdeki depo bu kadar gün sonra notları ve görevleriyle
   birlikte kalıcı olarak silinir (varsayılan 30). `0` yazılırsa otomatik silme kapanır.
   Temizlik zamanlanmış bir işle değil, sayfa açılışlarında yapılır.
@@ -114,37 +115,36 @@ sahip olmak zorunda, ayrıca bir test iki sözlüğün eşitliğini doğrular.
    görevleri silinmez**: kayıt varsa depo arşive alınır, tekrar seçtiğinde verisiyle
    geri gelir. Kaydetmeden önce neyin arşivleneceğini gösteren bir onay ekranı çıkar.
    Sayfanın altındaki **Arşiv** bölümünden geri getirebilir veya kalıcı silebilirsin.
-3. **/** — Seçtiğin repolar liste hâlinde; açık todo ve not sayaçlarıyla birlikte.
+3. **/** — Seçtiğin repolar liste hâlinde; proje ilerlemesi, şu an yapılan iş, açık görev ve
+   not sayaçlarıyla birlikte. Açık görev sayısı durum dosyasındaki görevleri de içerir.
 4. **Ctrl+K** — komut paleti: projeler, notlar, görevler ve issue/PR'lar arasında arama
    ve hızlı geçiş.
 5. **/projects/[id]** — Beş sekme:
-   - **Notlar** — başlık + markdown içerik (tablo, kod bloğu, liste), düzenleme,
-     sabitleme, silme.
-   - **Todo** — öncelikli (yüksek/normal/düşük) görevler, tamamlananları temizleme.
+   - **Gidişat** (açılış sekmesi) — depodaki `.dolphin.yml` dosyasından okunan durum: ilerleme,
+     sıradaki işler, kilometre taşları; riskler ve kararlar katlanmış gelir
+     (bkz. [AI agent ile proje takibi](#ai-agent-ile-proje-takibi)). Altında **Özet** paneli
+     vardır: durum dosyasındaki özeti gösterir; kendin markdown yazarsan veya **README'den
+     aktar** dersen seninki öne geçer, temizleyince dosyadaki özete dönülür.
+   - **Görevler** — solda `.dolphin.yml` dosyasından otomatik gelen, salt okunur **proje
+     görevleri**; sağda **kendi görevlerin** (yüksek/normal/düşük öncelikli).
      **Toplu düzenle** ile birden çok görevi seçip tamamlandı işaretleyebilir veya
-     silebilirsin. Bir görevden **GitHub issue açılabilir** — onay diyaloğu
+     silebilirsin. Kendi görevinden **GitHub issue açılabilir** — onay diyaloğu
      başlık/açıklamayı düzenletir ve işlemin sonuçlarını açıkça listeler. Açılan issue
      numarası göreve bağlanır; iki yönlü senkron yoktur.
+   - **Notlar** — başlık + markdown içerik (tablo, kod bloğu, liste), düzenleme,
+     sabitleme, silme.
    - **PR & Issue** — deponun açık/kapalı pull request ve issue'ları; etiket, yorum
      sayısı ve son güncelleme ile listelenir. Veri `issues` tablosunda önbelleklenir;
      yalnızca TTL dolduğunda veya **Yenile** düğmesiyle GitHub'a gidilir.
    - **Git geçmişi** — dal seçici + sayfalı commit listesi. Bir commit'e tıklayınca
      açılan modal; tam mesaj, yazar, üst commit'ler, +/- istatistikleri ve dosya
      bazında diff gösterir.
-   - **Gidişat** — depodaki `.dolphin.yml` dosyasından okunan proje durumu
-     (bkz. [AI agent ile proje takibi](#ai-agent-ile-proje-takibi)).
-
-   Sekmelerin üstünde **Özet** paneli vardır: markdown yazabilir veya
-   **README'den aktar** ile deponun README dosyasını çekebilirsin. Todo sekmesindeki
-   **TODO.md'den aktar** ise depodaki TODO.md dosyasını okur, `- [ ]` / `- [x]`
-   maddelerini **önizleme olarak listeler** (zaten ekli olanlar işaretsiz gelir); hangilerini
-   ekleyeceğini sen seçersin. Aktarımdan sonra tek tıkla **geri alabilirsin**.
 
 ## AI agent ile proje takibi
 
 AI agent'lar projenin durumunu depodaki `.dolphin.yml` dosyasına yazar; Dolphin bu dosyayı
-varsayılan daldan okuyup **Gidişat** sekmesinde gösterir. Dolphin dosyayı değiştirmez, notlarına
-ve görevlerine de dokunmaz.
+varsayılan daldan okuyup **Gidişat** ve **Görevler** sekmelerinde, ilerlemeyi de ana sayfada
+gösterir. Dolphin dosyayı değiştirmez, notlarına ve kendi görevlerine de dokunmaz.
 
 1. **Gidişat** sekmesinde **Dolphin'i bu depoya kur** düğmesine bas. Onaylarsan depoda bir pull
    request açılır; ana dala doğrudan yazılmaz. Eklenen dosyalar:
@@ -161,17 +161,16 @@ birlikte değişmeli (bir test skill'deki örneği ayrıştırıcıdan geçirir)
 
 ## Testler
 
-`npm test` 196 testi çalıştırır. Suit iki katmandan oluşur:
+`npm test` 191 testi çalıştırır. Suit iki katmandan oluşur:
 
-**Saf mantık** — markdown ayrıştırma, tarih biçimlendirme (SQLite'ın Z taşımayan eski
+**Saf mantık** — `.dolphin.yml` ayrıştırma, tarih biçimlendirme (SQLite'ın Z taşımayan eski
 damgaları dahil), token şifreleme, çeviri ve GitHub hata sınıflandırması.
 
 **Veritabanına dokunan mantık** — sunucu action'ları, şema göçleri, issue önbelleği,
 depo senkronu ve oturum yaşam döngüsü. Bunlar **gerçek SQLite** üzerinde çalışır:
 `src/test/setup.ts` her test dosyası için geçici bir `.db` açar, GitHub ve
 `next/*` bağımlılıkları taklit edilir. Böylece asıl risk taşıyan yerler —
-arşivleme, sahiplik kontrolleri (`WHERE user_id = ?`), silme zinciri, içe aktarma
-partisi ve geri alma — gerçekten çalıştırılarak doğrulanır.
+arşivleme, sahiplik kontrolleri (`WHERE user_id = ?`) ve silme zinciri — gerçekten çalıştırılarak doğrulanır.
 
 Kapsam `npm run test:coverage` ile görülebilir; hedef `src/lib` altındaki sunucu
 mantığıdır, arayüz bileşenleri bu suitin kapsamında değildir.
@@ -221,14 +220,14 @@ src/
     api/auth/{login,callback,logout}/route.ts   GitHub OAuth akışı
     login/page.tsx                              giriş ekranı
     repos/page.tsx                              repo seçimi
-    projects/[id]/page.tsx                      proje detayı (notlar/todo/git)
+    projects/[id]/page.tsx                      proje detayı (gidişat/görevler/notlar/git)
     page.tsx                                    anasayfa
   components/
     ui/        ortak sayfa başlığı / özet şeridi
     shell/     uygulama kabuğu (üst gezinme, tema switch'i)
     home/      proje listesi
     repos/     repo seçim listesi
-    project/   notlar, todo, commit geçmişi
+    project/   gidişat, görevler, notlar, commit geçmişi
     motion/    ortak animasyon ön ayarlari
   lib/
     db.ts        SQLite bağlantısı + şema göçleri

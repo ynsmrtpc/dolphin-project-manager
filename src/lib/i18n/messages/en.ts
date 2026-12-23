@@ -92,7 +92,7 @@ export const en: Messages = {
   home: {
     title: "Projects",
     description:
-      "The repositories you follow. Each one carries its own notes, tasks and commit history.",
+      "The repositories you follow, with their progress, tasks and notes.",
     emptyTitle: "No projects yet",
     emptyBody:
       "Pick the public and private repositories you want to follow and they will all show up here.",
@@ -118,6 +118,9 @@ export const en: Messages = {
     noDescription: "No description",
     openTodos: "open tasks",
     notes: "notes",
+    focus: "Now",
+    blocked: "{count} blocked",
+    progressAria: "Progress: {done} / {total} tasks done",
   },
 
   repos: {
@@ -258,6 +261,17 @@ export const en: Messages = {
     mitigation: "Mitigation: {text}",
     highPriority: "high priority",
     highSeverity: "high risk",
+    nextUp: "Now and next",
+    allTasks: "All tasks",
+    allDone: "No open tasks left.",
+    doneMilestones: "{count} done",
+    highCount: "{count} high",
+    showMore: "Show {count} more",
+    tasksTitle: "Project tasks",
+    tasksHint: "Filled automatically from .dolphin.yml; not editable here.",
+    tasksMissing: "Once Dolphin is installed, tasks arrive automatically from .dolphin.yml.",
+    tasksUnavailable: ".dolphin.yml is unreadable or invalid. See the Progress tab for details.",
+    openProgress: "Go to Progress",
     projectStatus: {
       planning: "Planning",
       active: "Active",
@@ -317,11 +331,8 @@ export const en: Messages = {
   },
 
   todos: {
-    importHint: "You can pull tasks from the repository's TODO.md file.",
     bulkEdit: "Bulk edit",
     bulkEditDone: "Done selecting",
-    importButton: "Import from TODO.md",
-    importButtonTitle: "Preview the repository's TODO.md and pick what to import",
     newPlaceholder: "New task…",
     newAria: "Task title",
     priorityAria: "Priority",
@@ -333,7 +344,8 @@ export const en: Messages = {
     priorityLowLabel: "Low priority",
     add: "Add",
     progressAria: "Completed task ratio",
-    empty: "No tasks on this project yet.",
+    heading: "Your own tasks",
+    empty: "You have not added any tasks of your own yet.",
     allDone: "No open tasks left.",
     showMore: "Show {count} more tasks",
     completedTitle: "Completed",
@@ -352,24 +364,6 @@ export const en: Messages = {
     linkedIssue: "Issue opened from this task",
     bulkDone: "{count} tasks completed.",
     bulkDeleted: "{count} tasks deleted.",
-    undone: "{count} tasks removed.",
-  },
-
-  todoImport: {
-    title: "Import from TODO file",
-    searching: "looking for a file…",
-    selected: "{selected} of {total} items selected",
-    duplicates: " · {count} already exist",
-    duplicate: "· already added",
-    completed: "· completed",
-    submit: "Add {count} tasks",
-    submitEmpty: "Add tasks",
-    notFound:
-      "No TODO file found in this repository (tried TODO.md, todo.md, TODOS.md, docs/TODO.md).",
-    emptyFile: "{path} was read but contains no items.",
-    readError: "Could not read the TODO file.",
-    nothingSelected: "No items selected to import.",
-    added: "{count} tasks added.",
   },
 
   issues: {

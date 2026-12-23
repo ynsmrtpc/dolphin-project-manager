@@ -298,24 +298,6 @@ export function fetchFile(token: string, fullName: string, path: string) {
   return fetchRaw(token, `/repos/${fullName}/contents/${path}`);
 }
 
-/** Yaygin TODO dosyasi adlarini sirayla dener. */
-const TODO_PATHS = [
-  "TODO.md",
-  "todo.md",
-  "Todo.md",
-  "TODOS.md",
-  "docs/TODO.md",
-  ".github/TODO.md",
-];
-
-export async function fetchTodoFile(token: string, fullName: string) {
-  for (const path of TODO_PATHS) {
-    const content = await fetchFile(token, fullName, path);
-    if (content !== null) return { path, content };
-  }
-  return null;
-}
-
 /* ---------------------- Dal ve pull request (yazma) ---------------------- */
 
 function sendJson<T>(token: string, path: string, body: unknown) {

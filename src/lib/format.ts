@@ -47,6 +47,11 @@ export function formatRelative(
   return LABELS[locale].justNow;
 }
 
+/** 0-100 arasi degeri dile uygun yazar: tr `%78`, en `78%`. */
+export function formatPercent(percent: number, locale: Locale = FALLBACK_LOCALE) {
+  return new Intl.NumberFormat(locale, { style: "percent" }).format(percent / 100);
+}
+
 export function formatDateTime(
   value: string | null | undefined,
   locale: Locale = FALLBACK_LOCALE,

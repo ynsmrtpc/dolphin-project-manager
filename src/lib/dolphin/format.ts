@@ -263,6 +263,39 @@ export function taskProgress(tasks: { status: TaskStatus }[]) {
   };
 }
 
+/** Once suren isler, en sonda bitenler. */
+export const STATUS_ORDER: TaskStatus[] = ["in_progress", "blocked", "todo", "done"];
+const PRIORITY_ORDER: Level[] = ["high", "normal", "low"];
+
+/** Duruma, sonra oncelige gore; esitlikte dosyadaki sira korunur. */
+export function sortTasks(tasks: DolphinTask[]) {
+  return [...tasks].sort(
+    (a, b) =>
+      STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) ||
+      PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority),
+  );
+}
+
+export type DolphinOverview = {
+  focus: string | null;
+  done: number;
+  total: number;
+  percent: number;
+  open: number;
+  blocked: number;
+};
+
+/** Pano satirinda gosterilen ozet; belgenin tamamini tarayiciya gondermemek icin. */
+export function overviewOf(document: DolphinDocument): DolphinOverview {
+  const progress = taskProgress(document.tasks);
+  return {
+    ...progress,
+    focus: document.focus,
+    open: progress.total - progress.done,
+    blocked: document.tasks.filter((task) => task.status === "blocked").length,
+  };
+}
+
 /** Kurulum sablonu henuz agent tarafindan doldurulmamis. */
 export function isBlank(document: DolphinDocument) {
   return (

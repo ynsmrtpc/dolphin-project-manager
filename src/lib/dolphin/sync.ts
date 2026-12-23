@@ -1,4 +1,4 @@
-import { db, type RepoRow } from "@/lib/db";
+import { db, type RepoRow, type UserRow } from "@/lib/db";
 import {
   DOLPHIN_FILE,
   parseDolphinFile,
@@ -6,7 +6,7 @@ import {
   type DolphinIssue,
 } from "@/lib/dolphin/format";
 import { env } from "@/lib/env";
-import { fetchFile, fetchRepo } from "@/lib/github";
+import { GithubError, fetchFile, fetchRepo } from "@/lib/github";
 import { nowIso } from "@/lib/time";
 
 export type DolphinState = {
@@ -40,6 +40,53 @@ export async function syncDolphin(token: string, repo: RepoRow) {
   } else {
     save(repo.id, undefined, result.issues);
   }
+}
+
+/** Panoda ayni anda acik kalacak en fazla GitHub istegi. */
+const BOARD_CONCURRENCY = 5;
+
+/**
+ * Panoda durum dosyasi yeniden okunmasi gereken depolar. Dosya yalnizca push ile
+ * degisir. `pushed_at` seyrek tazelendigi icin Dolphin kurulu depolar ayrica sureyle
+ * yoklanir; kurulu olmayanlara yeni push gorulmedikce istek atilmaz.
+ */
+export function staleBoardRepos(userId: number): RepoRow[] {
+  const repos = db
+    .prepare(
+      `SELECT * FROM repos
+        WHERE user_id = ? AND is_archived = 0 AND missing_since IS NULL
+        ORDER BY pushed_at DESC NULLS LAST`,
+    )
+    .all(userId) as RepoRow[];
+
+  return repos.filter((repo) => {
+    if (!repo.dolphin_synced_at) return true;
+    const pushed =
+      repo.pushed_at !== null &&
+      Date.parse(repo.pushed_at) > Date.parse(repo.dolphin_synced_at);
+    const installed = Boolean(repo.dolphin_data || repo.dolphin_errors);
+    return pushed || (installed && isDolphinStale(repo));
+  });
+}
+
+/** Panodaki eskimis durumlari tazeler; tek bir deponun hatasi digerlerini durdurmaz. */
+export async function syncDolphinBoard(user: Pick<UserRow, "id" | "access_token">) {
+  const queue = staleBoardRepos(user.id);
+
+  async function work() {
+    for (let repo = queue.shift(); repo; repo = queue.shift()) {
+      try {
+        await syncDolphin(user.access_token, repo);
+      } catch (error) {
+        // Kota bittiyse ya da oturum gecersizse kalan istekler de basarisiz olur.
+        if (error instanceof GithubError && (error.rateLimited || error.status === 401)) {
+          queue.length = 0;
+        }
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: BOARD_CONCURRENCY }, work));
 }
 
 /** `data` undefined ise son gecerli icerige dokunulmaz. */

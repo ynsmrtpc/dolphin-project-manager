@@ -6,17 +6,14 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   CheckSquare,
   CircleDot,
-  Download,
   Pencil,
   Plus,
   RotateCcw,
   Trash2,
-  Undo2,
 } from "lucide-react";
 
 import { fadeUp, reducedFade } from "@/components/motion/motion-presets";
 import { CreateIssueDialog } from "@/components/project/CreateIssueDialog";
-import { TodoImportDialog } from "@/components/project/TodoImportDialog";
 import {
   bulkDeleteTodos,
   bulkSetTodoDone,
@@ -24,7 +21,6 @@ import {
   createTodo,
   deleteTodo,
   toggleTodo,
-  undoTodoImport,
   updateTodoTitle,
 } from "@/lib/actions";
 import type { TodoRow } from "@/lib/db";
@@ -69,12 +65,8 @@ export function TodosPanel({
   const [priority, setPriority] = useState<Priority>("normal");
   const [confirmClear, setConfirmClear] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [lastImport, setLastImport] = useState<{ batch: string; added: number } | null>(
-    null,
-  );
 
   const [issueTodo, setIssueTodo] = useState<{ id: number; title: string } | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -93,10 +85,10 @@ export function TodosPanel({
   const animate = !reduced && open.length <= 60;
 
   useEffect(() => {
-    if (!message || lastImport) return;
+    if (!message) return;
     const timer = setTimeout(() => setMessage(null), 4500);
     return () => clearTimeout(timer);
-  }, [message, lastImport]);
+  }, [message]);
 
   function run(action: () => Promise<unknown>) {
     startTransition(async () => {
@@ -131,8 +123,10 @@ export function TodosPanel({
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="text-[13px] font-medium">{t("todos.heading")}</h2>
+
         <AnimatePresence mode="wait">
           {message ? (
             <motion.p
@@ -142,66 +136,29 @@ export function TodosPanel({
               exit={{ opacity: 0 }}
               role="status"
               aria-live="polite"
-              className={`flex items-center gap-2 text-[12.5px] ${
+              className={`text-[12.5px] ${
                 message.ok ? "text-success" : "text-warning"
               }`}
             >
               {message.text}
-              {lastImport ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-xs font-normal text-base-content/60"
-                  disabled={pending}
-                  onClick={() =>
-                    run(async () => {
-                      const result = await undoTodoImport(repoId, lastImport.batch);
-                      setLastImport(null);
-                      setMessage({
-                        ok: true,
-text: t("todos.undone", { count: result.removed }),
-                      });
-                    })
-                  }
-                >
-                  <Undo2 className="size-3.5" aria-hidden="true" />
-                  {t("common.undo")}
-                </button>
-              ) : null}
             </motion.p>
-          ) : (
-            <span key="empty" className="text-[12.5px] text-base-content/40">
-              {t("todos.importHint")}
-            </span>
-          )}
+          ) : null}
         </AnimatePresence>
 
-        <div className="flex items-center gap-1">
-          {open.length > 1 ? (
-            <button
-              type="button"
-              className="btn btn-ghost btn-xs font-normal text-base-content/60"
-              onClick={() => {
-                if (selectMode) return exitSelectMode();
-                setEditingId(null);
-                setSelectMode(true);
-              }}
-            >
-              <CheckSquare className="size-3.5" aria-hidden="true" />
-              {selectMode ? t("todos.bulkEditDone") : t("todos.bulkEdit")}
-            </button>
-          ) : null}
-
+        {open.length > 1 ? (
           <button
             type="button"
-            className="btn btn-ghost btn-xs font-normal text-base-content/60"
-            onClick={() => setImportOpen(true)}
-            disabled={pending}
-            title={t("todos.importButtonTitle")}
+            className="btn btn-ghost btn-xs ml-auto font-normal text-base-content/60"
+            onClick={() => {
+              if (selectMode) return exitSelectMode();
+              setEditingId(null);
+              setSelectMode(true);
+            }}
           >
-            <Download className="size-3.5" aria-hidden="true" />
-            {t("todos.importButton")}
+            <CheckSquare className="size-3.5" aria-hidden="true" />
+            {selectMode ? t("todos.bulkEditDone") : t("todos.bulkEdit")}
           </button>
-        </div>
+        ) : null}
       </div>
 
       <form
@@ -313,7 +270,7 @@ setMessage({ ok: true, text: t("todos.bulkDeleted", { count: result.changed }) }
       ) : null}
 
       {todos.length === 0 ? (
-        <p className="rounded-box border border-dashed border-base-300 px-4 py-16 text-center text-[13px] text-base-content/45">
+        <p className="rounded-box border border-dashed border-base-300 px-4 py-8 text-center text-[13px] text-base-content/45">
           {t("todos.empty")}
         </p>
       ) : (
@@ -391,7 +348,7 @@ setMessage({ ok: true, text: t("todos.bulkDeleted", { count: result.changed }) }
                   </form>
                 ) : (
                   <>
-                    <span className="min-w-0 flex-1 truncate text-[13.5px]">
+                    <span className="min-w-0 flex-1 break-words text-[13.5px]">
                       {todo.title}
                     </span>
 
@@ -558,16 +515,6 @@ setMessage({ ok: true, text: t("todos.bulkDeleted", { count: result.changed }) }
         </details>
       ) : null}
 
-      <TodoImportDialog
-        repoId={repoId}
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onImported={(result) => {
-          setLastImport({ batch: result.batch, added: result.added });
-          setMessage({ ok: true, text: result.message });
-        }}
-      />
-
       <CreateIssueDialog
         key={issueTodo?.id ?? "closed"}
         todo={issueTodo}
@@ -576,6 +523,6 @@ setMessage({ ok: true, text: t("todos.bulkDeleted", { count: result.changed }) }
         onClose={() => setIssueTodo(null)}
         onDone={(result) => setMessage({ ok: result.ok, text: result.message })}
       />
-    </div>
+    </section>
   );
 }

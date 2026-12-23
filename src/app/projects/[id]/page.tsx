@@ -15,13 +15,17 @@ import {
 } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
-import { DolphinSection } from "@/components/project/DolphinSection";
+import {
+  DolphinSection,
+  DolphinTasksSection,
+  OpenTaskCount,
+  TabCount,
+} from "@/components/project/DolphinSection";
 import { HistorySection } from "@/components/project/HistorySection";
 import { IssuesSection } from "@/components/project/IssuesSection";
 import { NotesPanel } from "@/components/project/NotesPanel";
 import { ProjectActions } from "@/components/project/ProjectActions";
 import { SectionSkeleton } from "@/components/project/SectionSkeleton";
-import { SummaryPanel } from "@/components/project/SummaryPanel";
 import { TodosPanel } from "@/components/project/TodosPanel";
 import { db, type NoteRow, type RepoRow, type TodoRow } from "@/lib/db";
 import { formatRelative } from "@/lib/format";
@@ -32,11 +36,11 @@ import { requireUser } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 const TABS = [
-  { key: "notes", labelKey: "project.tabNotes", icon: NotebookPen },
-  { key: "todos", labelKey: "project.tabTodos", icon: ListChecks },
-  { key: "history", labelKey: "project.tabHistory", icon: GitCommitVertical },
-  { key: "issues", labelKey: "project.tabIssues", icon: GitPullRequest },
   { key: "progress", labelKey: "project.tabProgress", icon: Gauge },
+  { key: "todos", labelKey: "project.tabTodos", icon: ListChecks },
+  { key: "notes", labelKey: "project.tabNotes", icon: NotebookPen },
+  { key: "issues", labelKey: "project.tabIssues", icon: GitPullRequest },
+  { key: "history", labelKey: "project.tabHistory", icon: GitCommitVertical },
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
@@ -80,7 +84,7 @@ export default async function ProjectPage({
 
   const tab: Tab = TABS.some((item) => item.key === query.tab)
     ? (query.tab as Tab)
-    : "notes";
+    : "progress";
   const branch = query.branch || repo.default_branch;
   const page = Math.max(1, Number(query.page) || 1);
 
@@ -186,18 +190,9 @@ export default async function ProjectPage({
         </div>
       </div>
 
-      <SummaryPanel
-        repoId={repoId}
-        summary={repo.summary}
-        source={repo.summary_source}
-        updatedAt={repo.summary_updated_at}
-      />
-
       <div role="tablist" className="tabs tabs-border border-b border-base-300">
         {TABS.map((item) => {
           const active = tab === item.key;
-          const count =
-            item.key === "notes" ? notes.length : item.key === "todos" ? openTodos : 0;
 
           return (
             <Link
@@ -210,10 +205,11 @@ export default async function ProjectPage({
             >
               <item.icon className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
               {t(item.labelKey)}
-              {count > 0 ? (
-                <span className="tabular rounded-selector bg-base-content/[0.08] px-1.5 text-[11px] text-base-content/60">
-                  {count}
-                </span>
+              {item.key === "notes" ? <TabCount value={noteCount} /> : null}
+              {item.key === "todos" ? (
+                <Suspense fallback={<TabCount value={openTodos} />}>
+                  <OpenTaskCount token={user.access_token} repo={repo} own={openTodos} />
+                </Suspense>
               ) : null}
             </Link>
           );
@@ -221,12 +217,19 @@ export default async function ProjectPage({
       </div>
 
       {tab === "notes" ? <NotesPanel repoId={repoId} notes={notes} /> : null}
-      {tab === "todos" ? <TodosPanel
-          repoId={repoId}
-          repoFullName={repo.full_name}
-          repoIsPrivate={Boolean(repo.is_private)}
-          todos={todos}
-        /> : null}
+      {tab === "todos" ? (
+        <div className="grid items-start gap-8 lg:grid-cols-2">
+          <Suspense fallback={<SectionSkeleton />}>
+            <DolphinTasksSection token={user.access_token} repo={repo} />
+          </Suspense>
+          <TodosPanel
+            repoId={repoId}
+            repoFullName={repo.full_name}
+            repoIsPrivate={Boolean(repo.is_private)}
+            todos={todos}
+          />
+        </div>
+      ) : null}
       {tab === "issues" ? (
         <Suspense fallback={<SectionSkeleton />}>
           <IssuesSection

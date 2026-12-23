@@ -1,6 +1,6 @@
 # Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
 version: 1
-updated_at: 2026-12-22T13:03:14Z
+updated_at: 2026-12-23T21:04:32Z
 summary: |
   GitHub depolarını tek panoda takip etmeyi sağlayan proje yöneticisi. Her proje için
   **not**, **görev**, **commit geçmişi** ve **PR/issue** listesi sunar; projenin gidişatını
@@ -9,7 +9,7 @@ summary: |
   Next.js 16, SQLite ve Tailwind CSS ile yazıldı. Türkçe ve İngilizce kullanılabilir.
 status: active
 phase: Agent ile proje takibi
-focus: Gidişat sekmesi ve depoya kurulum butonunun ilk kullanımı
+focus: Proje sayfasının ve ana sayfanın yeni düzeni
 milestones:
   - id: m1
     title: Temel proje yöneticisi
@@ -43,6 +43,7 @@ tasks:
     title: TODO.md dosyasından önizlemeli görev aktarma
     status: done
     milestone: m1
+    note: Görevler .dolphin.yml dosyasından geldiği için t20 ile kaldırıldı.
   - id: t6
     title: Commit geçmişi ve commit detayı
     status: done
@@ -89,15 +90,13 @@ tasks:
     note: İlk gerçek kurulum bu depoda PR 1 ile yapıldı.
   - id: t16
     title: Üretimde veritabanı bağlantısını tekilleştirme
-    status: todo
+    status: done
     priority: high
-    note: Koda göre üretimde her erişim yeni bağlantı açıyor. Önce testle doğrulanmalı.
+    note: Sorun testle doğrulandı; bağlantı artık süreç başına bir kez açılıyor.
   - id: t17
     title: Ana sayfada proje ilerlemesini gösterme
-    status: todo
-    priority: low
+    status: done
     milestone: m2
-    note: Fikir aşamasında.
   - id: t18
     title: npx dolphinpm init komutu
     status: todo
@@ -108,6 +107,15 @@ tasks:
     status: todo
     priority: low
     note: Fikir aşamasında. Çakışma riski nedeniyle sona bırakıldı.
+  - id: t20
+    title: Görevler sekmesini .dolphin.yml dosyasından doldurma
+    status: done
+    priority: high
+    milestone: m2
+  - id: t21
+    title: Proje sayfasını kısaltma ve Gidişat'ı açılış sekmesi yapma
+    status: done
+    milestone: m2
 decisions:
   - id: d1
     title: Kurulum önce uygulamadaki butonla, npx komutu sonra
@@ -121,11 +129,11 @@ decisions:
     title: Agent görevleri kullanıcının kendi görevlerinden ayrı tutulur
     date: 2026-12-22
     reason: Dosyadan okuma, elle eklenen not ve görevleri etkilemesin.
+  - id: d4
+    title: TODO.md aktarımı kaldırıldı
+    date: 2026-12-23
+    reason: Görevler .dolphin.yml dosyasından otomatik geliyor.
 risks:
-  - id: r1
-    title: Üretimde veritabanı işlemleri atomik olmayabilir
-    severity: high
-    mitigation: t16 ile bağlantı süreç başına bir kez açılacak.
   - id: r2
     title: Agent dosyayı güncellemeyi unutursa durum eskir
     severity: normal

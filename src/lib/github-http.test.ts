@@ -5,7 +5,6 @@ import {
   createIssue,
   fetchIssues,
   fetchReadme,
-  fetchTodoFile,
 } from "@/lib/github";
 
 type Call = { url: string; init?: RequestInit };
@@ -112,28 +111,6 @@ describe("ham dosya okuma", () => {
     expect(await fetchReadme("token", "tester/repo")).toBe("# Başlık");
     const headers = new Headers(calls[0].init?.headers as HeadersInit);
     expect(headers.get("Accept")).toBe("application/vnd.github.raw");
-  });
-});
-
-describe("TODO dosyası arama", () => {
-  it("yaygın adları sırayla dener ve ilk bulduğunu döner", async () => {
-    respond = (url) =>
-      url.includes("todo.md") && !url.includes("TODO.md")
-        ? ok("- [ ] madde")
-        : new Response("yok", { status: 404 });
-
-    const result = await fetchTodoFile("token", "tester/repo");
-
-    expect(result).toEqual({ path: "todo.md", content: "- [ ] madde" });
-    // Once TODO.md denenmis olmali.
-    expect(calls[0].url).toContain("TODO.md");
-  });
-
-  it("hiçbiri yoksa null döner", async () => {
-    respond = () => new Response("yok", { status: 404 });
-
-    expect(await fetchTodoFile("token", "tester/repo")).toBeNull();
-    expect(calls.length).toBeGreaterThan(3);
   });
 });
 

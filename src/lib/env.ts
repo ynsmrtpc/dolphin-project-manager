@@ -25,7 +25,7 @@ export const env = {
   /** Depo meta verisi (yildiz, aciklama, son push) icin tazelik suresi. */
   repoSyncTtlMinutes: positiveInt(process.env.REPO_SYNC_TTL_MINUTES, 720),
 
-  /** Depodaki .dolphin.yml bu sureden eskiyse Gidisat sekmesi acildiginda okunur. */
+  /** Depodaki .dolphin.yml bu sureden eskiyse proje sayfasi veya ana sayfa acildiginda okunur. */
   dolphinSyncTtlMinutes: positiveInt(process.env.DOLPHIN_SYNC_TTL_MINUTES, 10),
 
   /**

@@ -141,7 +141,7 @@ title: t("search.groupIssues"),
     {
 title: t("search.groupTodos"),
       items: results.todos.map((todo) => ({
-        key: `t-${todo.id}`,
+        key: `t-${todo.key}`,
         href: `/projects/${todo.repoId}?tab=todos`,
         label: todo.title,
         hint: todo.repoName,

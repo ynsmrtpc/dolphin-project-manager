@@ -1,24 +1,20 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 
 import { db, type RepoRow } from "@/lib/db";
 import { installDolphin } from "@/lib/dolphin/install";
-import { syncDolphin } from "@/lib/dolphin/sync";
+import { syncDolphin, syncDolphinBoard } from "@/lib/dolphin/sync";
 import { nowIso } from "@/lib/time";
 import {
   GithubError,
   createIssue,
   fetchReadme,
-  fetchTodoFile,
   githubErrorMessage,
 } from "@/lib/github";
 import { getT } from "@/lib/i18n/server";
 import { cacheIssue, syncIssues } from "@/lib/issues";
 import { syncRepoMeta } from "@/lib/repos";
-import { parseTodoMarkdown } from "@/lib/todo-markdown";
 import { requireUser } from "@/lib/session";
 
 export type SelectableRepo = {
@@ -227,13 +223,15 @@ async function ownedRepo(repoId: number): Promise<RepoRow> {
   return repo;
 }
 
-/** Panodaki depo bilgilerini (yildiz, aciklama, son push) GitHub'dan tazeler. */
+/** Panodaki depo bilgilerini ve proje ilerlemelerini GitHub'dan tazeler. */
 export async function refreshRepoMeta() {
   const user = await requireUser();
   const t = await getT();
 
   try {
     const { updated } = await syncRepoMeta(user);
+    // Son push bilgisi yeni tazelendi; degisen depolarin durum dosyasi okunabilir.
+    await syncDolphinBoard(user);
     revalidatePath("/");
     return { ok: true as const, message: t("errors.repoSynced", { count: updated }) };
   } catch (error) {
@@ -278,116 +276,6 @@ export async function importReadmeSummary(repoId: number) {
 
   revalidatePath(`/projects/${repo.id}`);
   return { ok: true as const, message: t("errors.readmeImported") };
-}
-
-/* -------------------------- TODO.md içe aktarma ------------------------- */
-
-export type TodoCandidate = {
-  title: string;
-  done: boolean;
-  priority: "low" | "normal" | "high";
-  /** Ayni baslikli bir gorev zaten varsa isaretlenir. */
-  duplicate: boolean;
-};
-
-/** TODO.md dosyasini okur ama hicbir sey yazmaz; kullaniciya onizleme icin. */
-export async function previewTodoImport(repoId: number) {
-  const user = await requireUser();
-  const repo = await ownedRepo(repoId);
-  const t = await getT();
-
-  let file: { path: string; content: string } | null = null;
-  try {
-    file = await fetchTodoFile(user.access_token, repo.full_name);
-  } catch (error) {
-    return {
-      ok: false as const,
-      message: githubErrorMessage(t, error, t("todoImport.readError")),
-    };
-  }
-
-  if (!file) {
-    return { ok: false as const, message: t("todoImport.notFound") };
-  }
-
-  const parsed = parseTodoMarkdown(file.content);
-  if (parsed.length === 0) {
-    return {
-      ok: false as const,
-      message: t("todoImport.emptyFile", { path: file.path }),
-    };
-  }
-
-  const existing = new Set(
-    (
-      db
-        .prepare(`SELECT title FROM todos WHERE repo_id = ?`)
-        .all(repo.id) as { title: string }[]
-    ).map((row) => row.title.toLocaleLowerCase("tr")),
-  );
-
-  const items: TodoCandidate[] = parsed.map((item) => ({
-    ...item,
-    duplicate: existing.has(item.title.toLocaleLowerCase("tr")),
-  }));
-
-  return { ok: true as const, path: file.path, items };
-}
-
-/** Onizlemede secilen maddeleri ekler; parti kimligi geri almayi mumkun kilar. */
-export async function importSelectedTodos(
-  repoId: number,
-  items: { title: string; done: boolean; priority: "low" | "normal" | "high" }[],
-) {
-  const repo = await ownedRepo(repoId);
-  const t = await getT();
-
-  if (items.length === 0) {
-    return { ok: false as const, message: t("todoImport.nothingSelected") };
-  }
-
-  const batch = randomUUID();
-  const insert = db.prepare(
-    `INSERT INTO todos (repo_id, title, priority, done, completed_at, import_batch)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-  );
-
-  db.transaction(() => {
-    for (const item of items) {
-      insert.run(
-        repo.id,
-        item.title.slice(0, 300),
-        item.priority,
-        item.done ? 1 : 0,
-        item.done ? nowIso() : null,
-        batch,
-      );
-    }
-  })();
-
-  revalidatePath(`/projects/${repo.id}`);
-  revalidatePath("/");
-
-  return {
-    ok: true as const,
-    batch,
-    added: items.length,
-    message: t("todoImport.added", { count: items.length }),
-  };
-}
-
-/** Az once yapilan iceri aktarmayi tamamen geri alir. */
-export async function undoTodoImport(repoId: number, batch: string) {
-  const repo = await ownedRepo(repoId);
-
-  const result = db
-    .prepare(`DELETE FROM todos WHERE repo_id = ? AND import_batch = ?`)
-    .run(repo.id, batch);
-
-  revalidatePath(`/projects/${repo.id}`);
-  revalidatePath("/");
-
-  return { ok: true as const, removed: result.changes };
 }
 
 /* --------------------------- Issue / PR senkronu ------------------------ */
@@ -496,6 +384,7 @@ export async function refreshDolphin(repoId: number) {
   try {
     await syncDolphin(user.access_token, repo);
     revalidatePath(`/projects/${repo.id}`);
+    revalidatePath("/");
     return { ok: true as const, message: t("dolphin.refreshed") };
   } catch (error) {
     return {
@@ -503,6 +392,13 @@ export async function refreshDolphin(repoId: number) {
       message: githubErrorMessage(t, error, t("dolphin.loadError")),
     };
   }
+}
+
+/** Pano acildiginda eskimis proje ilerlemelerini arka planda tazeler. */
+export async function refreshBoardProgress() {
+  const user = await requireUser();
+  await syncDolphinBoard(user);
+  revalidatePath("/");
 }
 
 /**

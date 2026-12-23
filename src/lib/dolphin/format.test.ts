@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { isBlank, parseDolphinFile, taskProgress } from "@/lib/dolphin/format";
+import {
+  isBlank,
+  overviewOf,
+  parseDolphinFile,
+  sortTasks,
+  taskProgress,
+} from "@/lib/dolphin/format";
 import {
   SKILL_FILE,
   STARTER_FILE,
@@ -93,6 +99,41 @@ describe("taskProgress", () => {
     }));
     expect(taskProgress(tasks)).toEqual({ done: 199, total: 200, percent: 99 });
     expect(taskProgress([]).percent).toBe(0);
+  });
+});
+
+describe("görev özeti", () => {
+  const result = parseDolphinFile(`version: 1
+focus: Odak
+tasks:
+  - { id: a, title: a, status: done }
+  - { id: b, title: b, priority: low }
+  - { id: c, title: c, priority: high }
+  - { id: d, title: d, status: blocked }
+  - { id: e, title: e, status: in_progress }
+`);
+  if (!result.ok) throw new Error("örnek geçersiz");
+  const { document } = result;
+
+  it("süren ve engelli işleri öne, bitenleri sona alır; eşitlikte önceliğe bakar", () => {
+    expect(sortTasks(document.tasks).map((task) => task.id)).toEqual([
+      "e",
+      "d",
+      "c",
+      "b",
+      "a",
+    ]);
+  });
+
+  it("pano özetinde engelli iş de açık sayılır", () => {
+    expect(overviewOf(document)).toEqual({
+      focus: "Odak",
+      done: 1,
+      total: 5,
+      percent: 20,
+      open: 4,
+      blocked: 1,
+    });
   });
 });
 

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { importReadmeSummary, updateSummary } from "@/lib/actions";
+import { DOLPHIN_FILE } from "@/lib/dolphin/format";
 import { formatRelative } from "@/lib/format";
 import { useLocale, useT } from "@/lib/i18n/client";
 
@@ -22,11 +23,14 @@ export function SummaryPanel({
   summary,
   source,
   updatedAt,
+  fileSummary,
 }: {
   repoId: number;
   summary: string | null;
   source: string | null;
   updatedAt: string | null;
+  /** `.dolphin.yml` icindeki ozet; kullanici kendi ozetini yazmadiysa gosterilir. */
+  fileSummary: string | null;
 }) {
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -67,6 +71,8 @@ export function SummaryPanel({
   }
 
   const hasSummary = Boolean(summary && summary.trim());
+  const shown = hasSummary ? summary : fileSummary;
+  const long = Boolean(shown && (shown.length > 500 || shown.split("\n").length > 8));
 
   return (
     <section className="rounded-box border border-base-300 bg-base-100">
@@ -78,7 +84,10 @@ export function SummaryPanel({
         />
         <h2 className="text-[13px] font-medium">{t("summary.title")}</h2>
 
-        {source ? (
+        {!hasSummary && fileSummary ? (
+          <span className="font-mono text-[11.5px] text-base-content/40">{DOLPHIN_FILE}</span>
+        ) : null}
+        {hasSummary && source ? (
           <span className="text-[11.5px] text-base-content/40">
             {source === "manual" ? t("summary.manual") : source}
             {updatedAt ? ` · ${formatRelative(updatedAt, locale)}` : ""}
@@ -187,7 +196,7 @@ aria-label={t("summary.inputAria")}
             </div>
           </div>
         </div>
-      ) : !hasSummary ? (
+      ) : !shown ? (
         <p className="px-4 py-8 text-center text-[12.5px] text-base-content/45">
           {t("summary.empty")}
         </p>
@@ -195,36 +204,38 @@ aria-label={t("summary.inputAria")}
         <div className="relative">
           <div
             className={`markdown px-4 py-4 ${
-              expanded ? "" : "max-h-72 overflow-hidden"
+              expanded || !long ? "" : "max-h-40 overflow-hidden"
             }`}
           >
-            <Markdown remarkPlugins={[remarkGfm]}>{summary}</Markdown>
+            <Markdown remarkPlugins={[remarkGfm]}>{shown}</Markdown>
           </div>
 
-          {!expanded ? (
+          {long && !expanded ? (
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-base-100 to-transparent"
               aria-hidden="true"
             />
           ) : null}
 
-          <div className="flex justify-center border-t border-base-300">
-            <button
-              type="button"
-              className="btn btn-ghost btn-xs w-full gap-1.5 font-normal text-base-content/55"
-              onClick={() => setExpanded((value) => !value)}
-              aria-expanded={expanded}
-            >
-              {expanded ? t("summary.collapse") : t("summary.expand")}
-              <motion.span
-                animate={reduced ? undefined : { rotate: expanded ? 180 : 0 }}
-                transition={{ duration: 0.18 }}
-                className="inline-flex"
+          {long ? (
+            <div className="flex justify-center border-t border-base-300">
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs w-full gap-1.5 font-normal text-base-content/55"
+                onClick={() => setExpanded((value) => !value)}
+                aria-expanded={expanded}
               >
-                <ChevronDown className="size-3.5" aria-hidden="true" />
-              </motion.span>
-            </button>
-          </div>
+                {expanded ? t("summary.collapse") : t("summary.expand")}
+                <motion.span
+                  animate={reduced ? undefined : { rotate: expanded ? 180 : 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="inline-flex"
+                >
+                  <ChevronDown className="size-3.5" aria-hidden="true" />
+                </motion.span>
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
     </section>

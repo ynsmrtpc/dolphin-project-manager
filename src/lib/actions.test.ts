@@ -9,7 +9,6 @@ const auth = vi.hoisted(() => ({ user: null as UserRow | null }));
 
 const gh = vi.hoisted(() => ({
   readme: null as string | null,
-  todoFile: null as { path: string; content: string } | null,
   issues: [] as unknown[],
   createdIssue: null as unknown,
   repos: [] as unknown[],
@@ -40,10 +39,6 @@ vi.mock("@/lib/github", async (importOriginal) => {
     fetchReadme: async () => {
       raise();
       return gh.readme;
-    },
-    fetchTodoFile: async () => {
-      raise();
-      return gh.todoFile;
     },
     fetchIssues: async () => {
       raise();
@@ -97,7 +92,6 @@ beforeEach(() => {
   auth.user = owner;
 
   gh.readme = null;
-  gh.todoFile = null;
   gh.issues = [];
   gh.createdIssue = null;
   gh.repos = [];
@@ -432,90 +426,6 @@ describe("görevler", () => {
 
     expect(count(db, "todos")).toBe(1);
     expect(count(db, "todos", "done = 0")).toBe(1);
-  });
-});
-
-/* --------------------------- TODO.md içe aktarma -------------------------- */
-
-describe("TODO.md aktarımı", () => {
-  it("dosya yoksa hata döner", async () => {
-    const repo = seedRepo(db, owner.id);
-    const result = await actions.previewTodoImport(repo.id);
-
-    expect(result.ok).toBe(false);
-    expect(result.message).toBe("todoImport.notFound");
-  });
-
-  it("mevcut başlıkları kopya olarak işaretler", async () => {
-    const repo = seedRepo(db, owner.id);
-    seedTodo(db, repo.id, { title: "Zaten var" });
-    gh.todoFile = { path: "TODO.md", content: "- [ ] Zaten var\n- [ ] Yeni madde" };
-
-    const result = await actions.previewTodoImport(repo.id);
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.items).toHaveLength(2);
-    expect(result.items.find((item) => item.title === "Zaten var")?.duplicate).toBe(true);
-    expect(result.items.find((item) => item.title === "Yeni madde")?.duplicate).toBe(
-      false,
-    );
-  });
-
-  it("GitHub hatasını kullanıcıya taşır", async () => {
-    const repo = seedRepo(db, owner.id);
-    gh.throws = new GithubError(403, "rate", { rateLimited: true });
-
-    const result = await actions.previewTodoImport(repo.id);
-
-    expect(result.ok).toBe(false);
-    expect(result.message).toBe("errors.rateLimited");
-  });
-
-  it("seçilenleri ekler ve geri alınabilir bir parti kimliği verir", async () => {
-    const repo = seedRepo(db, owner.id);
-    seedTodo(db, repo.id, { title: "elle yazılmış" });
-
-    const result = await actions.importSelectedTodos(repo.id, [
-      { title: "bir", done: false, priority: "normal" },
-      { title: "iki", done: true, priority: "high" },
-    ]);
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.added).toBe(2);
-    expect(count(db, "todos")).toBe(3);
-    expect(count(db, "todos", `import_batch = '${result.batch}'`)).toBe(2);
-    // Tamamlanmis gelen madde zaman damgasi almali
-    expect(count(db, "todos", "done = 1 AND completed_at IS NOT NULL")).toBe(1);
-  });
-
-  it("geri alma yalnızca o partiyi siler", async () => {
-    const repo = seedRepo(db, owner.id);
-    seedTodo(db, repo.id, { title: "elle yazılmış" });
-
-    const first = await actions.importSelectedTodos(repo.id, [
-      { title: "parti-1", done: false, priority: "normal" },
-    ]);
-    const second = await actions.importSelectedTodos(repo.id, [
-      { title: "parti-2", done: false, priority: "normal" },
-    ]);
-    if (!first.ok || !second.ok) throw new Error("aktarım başarısız");
-
-    const undone = await actions.undoTodoImport(repo.id, first.batch);
-
-    expect(undone.removed).toBe(1);
-    expect(count(db, "todos")).toBe(2);
-    expect(count(db, "todos", "title = 'parti-2'")).toBe(1);
-    expect(count(db, "todos", "title = 'elle yazılmış'")).toBe(1);
-  });
-
-  it("boş seçimde ekleme yapmaz", async () => {
-    const repo = seedRepo(db, owner.id);
-    const result = await actions.importSelectedTodos(repo.id, []);
-
-    expect(result.ok).toBe(false);
-    expect(count(db, "todos")).toBe(0);
   });
 });
 

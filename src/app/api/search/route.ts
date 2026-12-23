@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { db } from "@/lib/db";
+import type { DolphinDocument } from "@/lib/dolphin/format";
 import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ const PER_GROUP = 6;
 export type SearchResults = {
   projects: { id: number; name: string; fullName: string; isPrivate: boolean }[];
   notes: { id: number; repoId: number; repoName: string; title: string; snippet: string }[];
-  todos: { id: number; repoId: number; repoName: string; title: string; done: boolean }[];
+  todos: { key: string; repoId: number; repoName: string; title: string; done: boolean }[];
   issues: {
     key: string;
     repoId: number;
@@ -90,6 +91,28 @@ export async function GET(request: NextRequest) {
       }[])
     : [];
 
+  /** Durum dosyasindaki gorevler tabloda degil, repo satirindaki JSON'da durur. */
+  const fileTasks = query
+    ? (
+        db
+          .prepare(
+            `SELECT id, name, dolphin_data
+               FROM repos
+              WHERE user_id = ? AND is_archived = 0 AND dolphin_data IS NOT NULL
+              ORDER BY pushed_at DESC NULLS LAST`,
+          )
+          .all(user.id) as { id: number; name: string; dolphin_data: string }[]
+      ).flatMap((repo) =>
+        (JSON.parse(repo.dolphin_data) as DolphinDocument).tasks.map((task) => ({
+          key: `${repo.id}-${task.id}`,
+          repoId: repo.id,
+          repoName: repo.name,
+          title: task.title,
+          done: task.status === "done",
+        })),
+      )
+    : [];
+
   const issues = query
     ? (db
         .prepare(
@@ -135,16 +158,19 @@ export async function GET(request: NextRequest) {
         snippet: item.content.replace(/\s+/g, " ").slice(0, 90),
       })),
 
-    todos: todos
-      .filter((item) => matches(item.title, query))
-      .slice(0, PER_GROUP)
-      .map((item) => ({
-        id: item.id,
+    todos: [
+      ...todos.map((item) => ({
+        key: String(item.id),
         repoId: item.repo_id,
         repoName: item.repo_name,
         title: item.title,
         done: Boolean(item.done),
       })),
+      ...fileTasks,
+    ]
+      .filter((item) => matches(item.title, query))
+      .sort((a, b) => Number(a.done) - Number(b.done))
+      .slice(0, PER_GROUP),
 
     issues: issues
       .filter(

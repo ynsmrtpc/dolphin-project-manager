@@ -82,7 +82,7 @@ export const tr = {
   home: {
     title: "Projeler",
     description:
-      "Takip etmeyi seçtiğin depolar. Her birine not, görev ve commit geçmişi bağlı.",
+      "Takip etmeyi seçtiğin depolar; ilerlemeleri, görevleri ve notlarıyla birlikte.",
     emptyTitle: "Henüz proje seçilmedi",
     emptyBody:
       "GitHub hesabındaki public ve private depolardan takip etmek istediklerini seç; hepsi burada listelensin.",
@@ -108,6 +108,9 @@ export const tr = {
     noDescription: "Açıklama yok",
     openTodos: "açık görev",
     notes: "not",
+    focus: "Şu an",
+    blocked: "{count} engelli",
+    progressAria: "İlerleme: {done} / {total} görev tamamlandı",
   },
 
   repos: {
@@ -246,6 +249,17 @@ export const tr = {
     mitigation: "Önlem: {text}",
     highPriority: "yüksek öncelik",
     highSeverity: "yüksek risk",
+    nextUp: "Şimdi ve sırada",
+    allTasks: "Tüm görevler",
+    allDone: "Açık görev kalmadı.",
+    doneMilestones: "{count} tamamlandı",
+    highCount: "{count} yüksek",
+    showMore: "{count} tane daha göster",
+    tasksTitle: "Proje görevleri",
+    tasksHint: ".dolphin.yml dosyasından otomatik gelir; burada değiştirilmez.",
+    tasksMissing: "Dolphin kurulduğunda görevler .dolphin.yml dosyasından otomatik gelir.",
+    tasksUnavailable: ".dolphin.yml okunamadı ya da hatalı. Ayrıntı Gidişat sekmesinde.",
+    openProgress: "Gidişat'a git",
     projectStatus: {
       planning: "Planlanıyor",
       active: "Devam ediyor",
@@ -305,11 +319,8 @@ export const tr = {
   },
 
   todos: {
-    importHint: "Depodaki TODO.md dosyasından görevleri seçerek çekebilirsin.",
     bulkEdit: "Toplu düzenle",
     bulkEditDone: "Seçimi bitir",
-    importButton: "TODO.md'den aktar",
-    importButtonTitle: "Depodaki TODO.md dosyasını önizleyip seçerek aktar",
     newPlaceholder: "Yeni görev…",
     newAria: "Görev başlığı",
     priorityAria: "Öncelik",
@@ -321,7 +332,8 @@ export const tr = {
     priorityLowLabel: "Düşük öncelik",
     add: "Ekle",
     progressAria: "Tamamlanan görev oranı",
-    empty: "Bu projede henüz görev yok.",
+    heading: "Kendi görevlerin",
+    empty: "Kendine henüz görev eklemedin.",
     allDone: "Açık görev kalmadı.",
     showMore: "{count} görev daha göster",
     completedTitle: "Tamamlanan",
@@ -340,24 +352,6 @@ export const tr = {
     linkedIssue: "Bu görevden açılan issue",
     bulkDone: "{count} görev tamamlandı.",
     bulkDeleted: "{count} görev silindi.",
-    undone: "{count} görev geri alındı.",
-  },
-
-  todoImport: {
-    title: "TODO dosyasından aktar",
-    searching: "dosya aranıyor…",
-    selected: "{selected} / {total} madde seçili",
-    duplicates: " · {count} tanesi zaten ekli",
-    duplicate: "· zaten ekli",
-    completed: "· tamamlanmış",
-    submit: "{count} görev ekle",
-    submitEmpty: "Görev ekle",
-    notFound:
-      "Bu depoda TODO.md bulunamadı (TODO.md, todo.md, TODOS.md, docs/TODO.md denendi).",
-    emptyFile: "{path} okundu ama içinde madde bulunamadı.",
-    readError: "TODO dosyası okunamadı.",
-    nothingSelected: "Aktarılacak madde seçilmedi.",
-    added: "{count} görev eklendi.",
   },
 
   issues: {

@@ -1,19 +1,37 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 
-import { refreshRepoMeta } from "@/lib/actions";
+import { refreshBoardProgress, refreshRepoMeta } from "@/lib/actions";
 import { formatRelative } from "@/lib/format";
 import { useLocale, useT } from "@/lib/i18n/client";
 
-export function RefreshRepos({ syncedAt }: { syncedAt: string | null }) {
+export function RefreshRepos({
+  syncedAt,
+  progressStale,
+}: {
+  syncedAt: string | null;
+  /** Proje ilerlemeleri eskiyse sayfa beklemeden acilir, tazeleme arkadan gelir. */
+  progressStale: boolean;
+}) {
   const router = useRouter();
   const t = useT();
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
+  const autoSynced = useRef(false);
+
+  useEffect(() => {
+    // Acilis basina bir kez: okunamayan depo yuzunden donguye girmesin.
+    if (!progressStale || autoSynced.current) return;
+    autoSynced.current = true;
+    startTransition(async () => {
+      await refreshBoardProgress();
+      router.refresh();
+    });
+  }, [progressStale, router]);
 
   return (
     <span className="flex items-center gap-2">
