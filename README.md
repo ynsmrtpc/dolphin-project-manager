@@ -156,7 +156,7 @@ gösterir. Dolphin dosyayı değiştirmez, notlarına ve kendi görevlerine de d
    *dolphin skill'ini kullanarak .dolphin.yml dosyasını doldur*.
 3. Değişikliği push et. Sekme açıldığında durum okunur.
 
-Aynı dosyalar terminalden de eklenebilir (paket npm'de yayımlandıktan sonra):
+Aynı dosyalar terminalden de eklenebilir:
 
 ```bash
 npx dolphinpm init            # dosyaları çalışma dizinine yazar, commit atmaz

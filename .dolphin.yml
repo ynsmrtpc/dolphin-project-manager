@@ -1,6 +1,6 @@
 # Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
 version: 1
-updated_at: 2026-12-27T14:35:13Z
+updated_at: 2026-12-27T14:43:21Z
 summary: |
   GitHub depolarını tek panoda takip etmeyi sağlayan proje yöneticisi. Her proje için
   **not**, **görev**, **commit geçmişi** ve **PR/issue** listesi sunar; projenin gidişatını
@@ -9,7 +9,6 @@ summary: |
   Next.js 16, SQLite ve Tailwind CSS ile yazıldı. Türkçe ve İngilizce kullanılabilir.
 status: active
 phase: Terminalden kurulum
-focus: npx dolphinpm init komutunu npm'de yayımlama
 milestones:
   - id: m1
     title: Temel proje yöneticisi
@@ -19,7 +18,7 @@ milestones:
     status: done
   - id: m3
     title: Terminalden kurulum
-    status: in_progress
+    status: done
 tasks:
   - id: t1
     title: GitHub ile giriş ve şifreli token saklama
@@ -118,10 +117,10 @@ tasks:
     milestone: m2
   - id: t22
     title: dolphinpm paketini npm'de yayımlama
-    status: todo
+    status: done
     priority: high
     milestone: m3
-    note: Yayımlanana kadar npx dolphinpm init çalışmaz.
+    note: 0.1.0 sürümü yayımlandı ve npm'den indirilerek denendi.
 decisions:
   - id: d1
     title: Kurulum önce uygulamadaki butonla, npx komutu sonra
