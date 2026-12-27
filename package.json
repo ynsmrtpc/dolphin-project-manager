@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/run-next.mjs dev",
     "build": "next build",
+    "build:cli": "vite build --config packages/cli/vite.config.mts",
     "start": "node scripts/run-next.mjs start",
     "lint": "eslint",
     "test": "vitest run",

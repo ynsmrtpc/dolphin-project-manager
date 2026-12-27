@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Uretilen ciktilar
     "coverage/**",
+    "packages/cli/dist/**",
   ]),
 ]);
 

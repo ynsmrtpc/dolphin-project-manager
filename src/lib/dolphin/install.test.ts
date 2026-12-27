@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { installDolphin, planInstall } from "@/lib/dolphin/install";
+import { installDolphin } from "@/lib/dolphin/install";
+import { planInstall } from "@/lib/dolphin/plan";
 import { SKILL_FILE, SKILL_PATHS } from "@/lib/dolphin/templates";
 
 const empty = {

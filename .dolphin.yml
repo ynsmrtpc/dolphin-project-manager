@@ -1,6 +1,6 @@
 # Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
 version: 1
-updated_at: 2026-12-23T21:04:32Z
+updated_at: 2026-12-27T14:35:13Z
 summary: |
   GitHub depolarını tek panoda takip etmeyi sağlayan proje yöneticisi. Her proje için
   **not**, **görev**, **commit geçmişi** ve **PR/issue** listesi sunar; projenin gidişatını
@@ -8,18 +8,18 @@ summary: |
 
   Next.js 16, SQLite ve Tailwind CSS ile yazıldı. Türkçe ve İngilizce kullanılabilir.
 status: active
-phase: Agent ile proje takibi
-focus: Proje sayfasının ve ana sayfanın yeni düzeni
+phase: Terminalden kurulum
+focus: npx dolphinpm init komutunu npm'de yayımlama
 milestones:
   - id: m1
     title: Temel proje yöneticisi
     status: done
   - id: m2
     title: Agent ile proje takibi
-    status: in_progress
+    status: done
   - id: m3
     title: Terminalden kurulum
-    status: todo
+    status: in_progress
 tasks:
   - id: t1
     title: GitHub ile giriş ve şifreli token saklama
@@ -99,9 +99,9 @@ tasks:
     milestone: m2
   - id: t18
     title: npx dolphinpm init komutu
-    status: todo
+    status: done
     milestone: m3
-    note: Kurulum butonuyla aynı şablonları kullanacak.
+    note: Kurulum butonuyla aynı dosya planını kullanıyor. Paket packages/cli altında.
   - id: t19
     title: Dolphin'de tamamlanan görevi .dolphin.yml dosyasına geri yazma
     status: todo
@@ -116,6 +116,12 @@ tasks:
     title: Proje sayfasını kısaltma ve Gidişat'ı açılış sekmesi yapma
     status: done
     milestone: m2
+  - id: t22
+    title: dolphinpm paketini npm'de yayımlama
+    status: todo
+    priority: high
+    milestone: m3
+    note: Yayımlanana kadar npx dolphinpm init çalışmaz.
 decisions:
   - id: d1
     title: Kurulum önce uygulamadaki butonla, npx komutu sonra

@@ -19,6 +19,7 @@
 
 # production
 /build
+/packages/cli/dist
 
 # misc
 .DS_Store

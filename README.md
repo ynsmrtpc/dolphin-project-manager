@@ -10,7 +10,7 @@ her proje için **not** al, **todo** yaz ve **commit geçmişini** incele.
 - **Inter** (next/font ile yerel barındırma) + **Lucide** ikonları
 - **PWA** — manifest, maskable ikonlar, service worker ve çevrimdışı sayfası
 - **İki dil** — Türkçe ve İngilizce, çerez tabanlı (URL'de dil öneki yok)
-- **Vitest** — 191 test; sunucu action'ları, veritabanı ve GitHub katmanı dahil
+- **Vitest** — 198 test; sunucu action'ları, veritabanı ve GitHub katmanı dahil
 - Port ve tüm ayarlar `.env` dosyasından
 
 ## Kurulum
@@ -71,6 +71,7 @@ npm run start          # üretim sunucusu
 npm test               # testler
 npm run test:coverage  # kapsam raporu
 npm run lint           # eslint
+npm run build:cli      # npx dolphinpm paketini derler
 ```
 
 ## Marka ve ikonlar
@@ -155,13 +156,23 @@ gösterir. Dolphin dosyayı değiştirmez, notlarına ve kendi görevlerine de d
    *dolphin skill'ini kullanarak .dolphin.yml dosyasını doldur*.
 3. Değişikliği push et. Sekme açıldığında durum okunur.
 
+Aynı dosyalar terminalden de eklenebilir (paket npm'de yayımlandıktan sonra):
+
+```bash
+npx dolphinpm init            # dosyaları çalışma dizinine yazar, commit atmaz
+npx dolphinpm init --dry-run  # yalnızca neyin değişeceğini gösterir
+```
+
+Komutun kodu `src/cli`, npm paketi `packages/cli` altındadır; `npm run build:cli` ile derlenir.
+Hangi dosyaların yazılacağını buton da komut da `src/lib/dolphin/plan.ts` üzerinden belirler.
+
 Dosya geçersizse son geçerli durum korunur ve hatalar yerleriyle listelenir. Biçim
 `src/lib/dolphin/format.ts`, kurulan metinler `src/lib/dolphin/templates.ts` içindedir; ikisi
 birlikte değişmeli (bir test skill'deki örneği ayrıştırıcıdan geçirir).
 
 ## Testler
 
-`npm test` 191 testi çalıştırır. Suit iki katmandan oluşur:
+`npm test` 198 testi çalıştırır. Suit iki katmandan oluşur:
 
 **Saf mantık** — `.dolphin.yml` ayrıştırma, tarih biçimlendirme (SQLite'ın Z taşımayan eski
 damgaları dahil), token şifreleme, çeviri ve GitHub hata sınıflandırması.
@@ -229,6 +240,7 @@ src/
     repos/     repo seçim listesi
     project/   gidişat, görevler, notlar, commit geçmişi
     motion/    ortak animasyon ön ayarlari
+  cli/         `npx dolphinpm init` komutu
   lib/
     db.ts        SQLite bağlantısı + şema göçleri
     crypto.ts    token şifreleme (AES-256-GCM)
@@ -240,5 +252,6 @@ src/
     time.ts      tek biçim zaman damgası
     actions.ts   server action'lar
     *.test.ts    birim testler
+packages/cli/                                   dolphinpm npm paketi
 scripts/run-next.mjs                            .env içindeki PORT ile next'i başlatır
 ```

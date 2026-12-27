@@ -1,0 +1,24 @@
+{
+  "name": "dolphinpm",
+  "version": "0.1.0",
+  "description": "Add Dolphin project status tracking for AI agents to a git repository",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "dolphinpm": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ynsmrtpc/dolphin-project-manager.git",
+    "directory": "packages/cli"
+  },
+  "scripts": {
+    "prepack": "npm --prefix ../.. run build:cli"
+  }
+}
