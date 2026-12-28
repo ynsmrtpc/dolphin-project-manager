@@ -1,257 +1,234 @@
-# 🐬 Dolphin — GitHub Proje Yöneticisi
+<div align="center">
 
-GitHub hesabınla giriş yap, public/private repolarından takip etmek istediklerini seç,
-her proje için **not** al, **todo** yaz ve **commit geçmişini** incele.
+<img src="public/logo.svg" alt="DolphinPM logo" width="112" height="112">
 
-- **Next.js 16** (App Router, Server Actions)
-- **SQLite** (better-sqlite3) — tek dosyalık yerel veritabanı
-- **Tailwind CSS 4 + daisyUI 5** — iki özel tema: `dolphin-light` ve `dolphin-dark`, üst bardaki switch ile değişir ve `localStorage`da saklanır
-- **Motion (Framer Motion)** — sayfa geçişleri, kademeli liste girişleri; `prefers-reduced-motion` tercihine uyar
-- **Inter** (next/font ile yerel barındırma) + **Lucide** ikonları
-- **PWA** — manifest, maskable ikonlar, service worker ve çevrimdışı sayfası
-- **İki dil** — Türkçe ve İngilizce, çerez tabanlı (URL'de dil öneki yok)
-- **Vitest** — 198 test; sunucu action'ları, veritabanı ve GitHub katmanı dahil
-- Port ve tüm ayarlar `.env` dosyasından
+# DolphinPM
 
-## Kurulum
+**The self-hosted project manager for your GitHub repositories.**
 
-### 1. Bağımlılıklar
+Pick the repositories you care about and see their progress, tasks, notes, pull requests and commits on one board.<br>
+Your AI agents keep the progress up to date.
+
+[![npm](https://img.shields.io/npm/v/dolphinpm?style=flat-square&label=npx%20dolphinpm&color=0e7490)](https://www.npmjs.com/package/dolphinpm)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0e7490?style=flat-square)](LICENSE)
+![Next.js 16](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS_4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)
+
+**English** · [Türkçe](README.tr.md)
+
+[Website](https://yunusemretopcu.com/dolphinpm) · [Features](#features) · [AI agents](#progress-tracking-with-ai-agents) · [Quick start](#quick-start) · [Docker](#docker) · [Development](docs/DEVELOPMENT.md)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en/dashboard-dark.webp">
+  <img src="docs/screenshots/en/dashboard.webp" alt="DolphinPM board listing repositories with their progress, current focus, open tasks and notes" width="900">
+</picture>
+
+</div>
+
+## Why DolphinPM?
+
+When you work on several repositories, the code is on GitHub but the rest is scattered: what you were doing, what is blocked, why you made a decision. DolphinPM puts that next to each repository.
+
+- **One board for all your projects.** Progress, current focus, blocked work and open tasks at a glance.
+- **Status that writes itself.** AI agents record progress in a file in your repository, and DolphinPM reads it.
+- **Your data stays with you.** It runs on your own machine or server and stores everything in a single SQLite file.
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en/todos-dark.webp">
+  <img src="docs/screenshots/en/todos.webp" alt="Tasks tab with project tasks on the left and personal tasks on the right">
+</picture>
+<h3>Tasks</h3>
+Project tasks from your agent on one side, your own prioritised tasks on the other. Edit in bulk, or turn a task into a GitHub issue.
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en/notes-dark.webp">
+  <img src="docs/screenshots/en/notes.webp" alt="Notes tab with a pinned Markdown note">
+</picture>
+<h3>Notes</h3>
+Markdown notes with tables, lists and code blocks, kept with the repository they belong to. Pin the important ones.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en/history-dark.webp">
+  <img src="docs/screenshots/en/history.webp" alt="History tab listing commits of the main branch">
+</picture>
+<h3>Commit history</h3>
+Browse commits branch by branch. Open one to see its full message, stats and per-file diff.
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en/palette-dark.webp">
+  <img src="docs/screenshots/en/palette.webp" alt="Command palette showing notes, issues and tasks that match a search">
+</picture>
+<h3>Command palette</h3>
+Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> to search projects, notes, tasks, issues and pull requests together.
+</td>
+</tr>
+</table>
+
+**Also included**
+
+- **Pull requests and issues** with labels, comment counts and an open/closed filter
+- **Public and private repositories**, including those of your organisations
+- **Safe archiving.** A repository you deselect goes to the archive with its notes and tasks, and comes back with them. Permanent deletion asks you to type the repository name.
+- **Light and dark themes**, English and Turkish interface
+- **Installable as an app** (PWA)
+
+## Progress tracking with AI agents
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en/progress-dark.webp">
+  <img src="docs/screenshots/en/progress.webp" alt="Progress tab with completion percentage, next tasks, milestones, risks and decisions">
+</picture>
+
+Your agent writes the project status to `.dolphin.yml` in the repository. DolphinPM reads it from the default branch and shows the completion percentage, next steps, blockers, milestones, risks and decisions.
+
+**1. Add it to a repository.** Run this inside the project:
 
 ```bash
-npm install
+npx dolphinpm init            # writes the files, commits nothing
+npx dolphinpm init --dry-run  # only shows what would change
 ```
 
-### 2. GitHub OAuth App oluştur
+Or click **Install Dolphin in this repository** on the Progress tab. That opens a pull request and never writes to your main branch directly.
 
-<https://github.com/settings/developers> → **New OAuth App**
+**2. Ask your agent to fill it in:**
 
-| Alan | Değer |
+> Use the dolphin skill to fill in .dolphin.yml
+
+**3. Commit and push to the default branch.** The status appears the next time you open the project.
+
+After that, a short reminder in `AGENTS.md` and `CLAUDE.md` tells the agent to update the file whenever it finishes work. The setup adds a skill for Claude Code (`.claude/skills`) and for agents that read the shared `.agents/skills` folder.
+
+<details>
+<summary>Example <code>.dolphin.yml</code></summary>
+
+```yaml
+version: 1
+updated_at: 2026-01-15T10:00:00Z
+status: active
+phase: MVP
+focus: Email notifications
+milestones:
+  - id: m1
+    title: First release
+    status: in_progress
+    due: 2026-02-01
+tasks:
+  - id: t1
+    title: Sign-in screen
+    status: done
+    milestone: m1
+  - id: t2
+    title: Email notifications
+    status: blocked
+    milestone: m1
+    blocked_by: Waiting for SMTP credentials
+decisions:
+  - id: d1
+    title: Use SQLite
+    reason: Single server, simple backups
+```
+
+The full format is in the [skill file](.agents/skills/dolphin/SKILL.md).
+</details>
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 22 or later and a GitHub account.
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/ynsmrtpc/dolphin-project-manager.git
+cd dolphin-project-manager
+npm install
+cp .env.example .env
+```
+
+> If `npm install` stops with a `node-gyp` error because no C++ compiler is installed, run `npm install --ignore-scripts`. Ready-made SQLite binaries for Windows, macOS and Linux (x64 and arm64) come with the package.
+
+**2. Create a GitHub OAuth App** at [github.com/settings/developers](https://github.com/settings/developers) → **New OAuth App**:
+
+| Field | Value |
 | --- | --- |
-| Application name | Dolphin |
+| Application name | DolphinPM |
 | Homepage URL | `http://localhost:3000` |
 | Authorization callback URL | `http://localhost:3000/api/auth/callback` |
 
-> Portu değiştirirsen callback adresini de aynı porta göre güncelle.
+Put the client ID and a new client secret in `.env` as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 
-### 3. `.env` dosyasını doldur
-
-`.env.example` dosyası `.env` olarak kopyalanmış durumda:
-
-```env
-PORT=3000
-APP_URL=http://localhost:3000
-GITHUB_CLIENT_ID=...
-GITHUB_CLIENT_SECRET=...
-DATABASE_PATH=./data/dolphin.db
-```
-
-- `PORT` — uygulamanın çalışacağı port. `npm run dev` ve `npm run start` bu değeri okur.
-- `APP_URL` — OAuth callback'in döneceği adres; port ile tutarlı olmalı.
-- `DATABASE_PATH` — SQLite dosyasının yolu. Tablolar ilk çalıştırmada otomatik oluşur.
-- `ISSUE_SYNC_TTL_MINUTES` — issue/PR önbelleğinin tazelik süresi (varsayılan 360 = 6 saat).
-  Sekme açıldığında önbellek bundan eskiyse GitHub'dan tazelenir; zamanlanmış iş yoktur.
-- `REPO_SYNC_TTL_MINUTES` — depo meta verisi (yıldız, açıklama, son push) için tazelik
-  süresi (varsayılan 720 = 12 saat). Tek istekle tüm depolar güncellenir.
-- `DOLPHIN_SYNC_TTL_MINUTES` — depodaki `.dolphin.yml` için tazelik süresi (varsayılan 10).
-  Proje sayfası veya ana sayfa açıldığında okunan durum bundan eskiyse GitHub'dan tazelenir.
-  Dolphin kurulu olmayan depolar ana sayfadan yalnızca yeni push görülünce yoklanır.
-- `ARCHIVE_RETENTION_DAYS` — arşivdeki depo bu kadar gün sonra notları ve görevleriyle
-  birlikte kalıcı olarak silinir (varsayılan 30). `0` yazılırsa otomatik silme kapanır.
-  Temizlik zamanlanmış bir işle değil, sayfa açılışlarında yapılır.
-- `ENCRYPTION_KEY` — GitHub access token'ları bu anahtarla (AES-256-GCM) şifrelenir.
-  Boş bırakılırsa `data/.encryption-key` dosyası üretilir. Anahtarı veritabanından
-  ayrı tutmak daha güvenlidir; anahtar değişirse kullanıcıların yeniden giriş yapması gerekir.
-
-### 4. Çalıştır
+**3. Build and start**
 
 ```bash
-npm run dev            # geliştirme
-npm run build          # üretim derlemesi
-npm run start          # üretim sunucusu
-npm test               # testler
-npm run test:coverage  # kapsam raporu
-npm run lint           # eslint
-npm run build:cli      # npx dolphinpm paketini derler
+npm run build
+npm run start
 ```
 
-## Marka ve ikonlar
+Open <http://localhost:3000>, sign in with GitHub and choose your repositories. The database is created on first run.
 
-Kaynak logo: `public/logo.svg`. Tüm ikonlar bundan türetilir:
+## Docker
+
+The repository includes a `Dockerfile`. Fill in `.env` as above, then:
 
 ```bash
-node scripts/clean-logo.mjs      # dolguları 3 marka rengine sabitler + svgo
-node scripts/generate-icons.mjs  # favicon, apple-icon, PWA ikonları, sıkı varyant
+docker build -t dolphinpm .
+docker run -d --name dolphinpm -p 3000:3000 --env-file .env -v dolphinpm-data:/app/data dolphinpm
 ```
 
-`clean-logo.mjs` yalnızca logoyu değiştirdiğinde gerekir: vektörleştirilmiş
-dosyalar yüzlerce "neredeyse aynı" renk (anti-aliasing izi) taşır ve küçük
-boyutlarda gri gürültüye dönüşür; bu adım hepsini üç renge indirir.
+Keep the `/app/data` volume: it holds your database and, if you did not set `ENCRYPTION_KEY`, the generated key.
 
-`generate-icons.mjs` ayrıca `public/logo-mark.svg` üretir — logonun kenar boşluğu
-kırpılmış hâli. Favicon ve uygulama içindeki küçük logo bunu kullanır, çünkü tam
-çerçeve 16-32 pikselde okunmuyor.
+On a public domain, set `APP_URL` to its `https://` address and use the same address in the OAuth App's callback URL.
 
-Marka renkleri: mürekkep `#1D1D1F`, yüzey `#F5F5F7`, kıvılcım `#21CAE7`.
-Arayüzde `primary` nötr mürekkep (açık temada siyah, koyuda beyaz), `accent` ise
-camgöbeği kıvılcım: odak halkası, seçim izi ve sabitlenmiş not çubuğu.
+## Configuration
 
-## Dil
+All settings are in `.env`.
 
-Arayüz Türkçe ve İngilizce. Dil şu sırayla belirlenir:
+| Variable | Default | Description |
+| --- | --- | --- |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | none | OAuth App credentials. Required. |
+| `APP_URL` | `http://localhost:3000` | Public address of the app. Must match the OAuth callback URL. |
+| `PORT` | `3000` | Port used by `npm run dev` and `npm run start` |
+| `DATABASE_PATH` | `./data/dolphin.db` | SQLite file |
+| `ENCRYPTION_KEY` | generated | Key that encrypts GitHub tokens. If you change it, everyone has to sign in again. |
+| `DOLPHIN_SYNC_TTL_MINUTES` | `10` | How long a `.dolphin.yml` that was read stays fresh |
+| `ISSUE_SYNC_TTL_MINUTES` | `360` | How long the issue and pull request cache stays fresh |
+| `REPO_SYNC_TTL_MINUTES` | `720` | How long repository details (stars, description, last push) stay fresh |
+| `ARCHIVE_RETENTION_DAYS` | `30` | Days until an archived repository is permanently deleted with its notes and tasks. `0` turns this off. |
 
-1. Kullanıcının açıkça seçtiği dil (`dolphin-locale` çerezi)
-2. Tarayıcı/işletim sistemi dili (`Accept-Language` başlığı)
-3. İngilizce
+There are no background jobs. Data is refreshed when you open a page and the cache is out of date, or when you click **Refresh**.
 
-Seçim altbilgideki **TR / EN** düğmelerinden yapılır; URL'de dil öneki yoktur. Metinler
-`src/lib/i18n/messages/` altında; `en.ts` tip düzeyinde `tr.ts` ile aynı anahtarlara
-sahip olmak zorunda, ayrıca bir test iki sözlüğün eşitliğini doğrular.
+## Security and privacy
 
-## Kullanım akışı
+- Notes, tasks and cached GitHub data are stored in your own SQLite file.
+- GitHub access tokens are encrypted with AES-256-GCM. For production, set `ENCRYPTION_KEY` so the key is not stored next to the database.
+- DolphinPM requests the `repo`, `read:user` and `read:org` scopes. GitHub has no read-only scope for private repositories in OAuth Apps, so `repo` also grants write access. The app writes to GitHub only when you confirm opening an issue or a setup pull request.
+- Anyone with a GitHub account can sign in to an instance they can reach, and each user sees only their own data. If yours is for private use, restrict access at your network or reverse proxy.
 
-1. **/login** — GitHub ile giriş. İstenen izin `repo` kapsamıdır; private repoları
-   listeleyebilmek ve commit geçmişini okuyabilmek için gerekir.
-2. **/repos** — Erişebildiğin tüm repolar listelenir (arama + public/private/seçili
-   filtreleri). İşaretle, **Kaydet** de. Seçimden çıkardığın deponun **notları ve
-   görevleri silinmez**: kayıt varsa depo arşive alınır, tekrar seçtiğinde verisiyle
-   geri gelir. Kaydetmeden önce neyin arşivleneceğini gösteren bir onay ekranı çıkar.
-   Sayfanın altındaki **Arşiv** bölümünden geri getirebilir veya kalıcı silebilirsin.
-3. **/** — Seçtiğin repolar liste hâlinde; proje ilerlemesi, şu an yapılan iş, açık görev ve
-   not sayaçlarıyla birlikte. Açık görev sayısı durum dosyasındaki görevleri de içerir.
-4. **Ctrl+K** — komut paleti: projeler, notlar, görevler ve issue/PR'lar arasında arama
-   ve hızlı geçiş.
-5. **/projects/[id]** — Beş sekme:
-   - **Gidişat** (açılış sekmesi) — depodaki `.dolphin.yml` dosyasından okunan durum: ilerleme,
-     sıradaki işler, kilometre taşları; riskler ve kararlar katlanmış gelir
-     (bkz. [AI agent ile proje takibi](#ai-agent-ile-proje-takibi)). Altında **Özet** paneli
-     vardır: durum dosyasındaki özeti gösterir; kendin markdown yazarsan veya **README'den
-     aktar** dersen seninki öne geçer, temizleyince dosyadaki özete dönülür.
-   - **Görevler** — solda `.dolphin.yml` dosyasından otomatik gelen, salt okunur **proje
-     görevleri**; sağda **kendi görevlerin** (yüksek/normal/düşük öncelikli).
-     **Toplu düzenle** ile birden çok görevi seçip tamamlandı işaretleyebilir veya
-     silebilirsin. Kendi görevinden **GitHub issue açılabilir** — onay diyaloğu
-     başlık/açıklamayı düzenletir ve işlemin sonuçlarını açıkça listeler. Açılan issue
-     numarası göreve bağlanır; iki yönlü senkron yoktur.
-   - **Notlar** — başlık + markdown içerik (tablo, kod bloğu, liste), düzenleme,
-     sabitleme, silme.
-   - **PR & Issue** — deponun açık/kapalı pull request ve issue'ları; etiket, yorum
-     sayısı ve son güncelleme ile listelenir. Veri `issues` tablosunda önbelleklenir;
-     yalnızca TTL dolduğunda veya **Yenile** düğmesiyle GitHub'a gidilir.
-   - **Git geçmişi** — dal seçici + sayfalı commit listesi. Bir commit'e tıklayınca
-     açılan modal; tam mesaj, yazar, üst commit'ler, +/- istatistikleri ve dosya
-     bazında diff gösterir.
-
-## AI agent ile proje takibi
-
-AI agent'lar projenin durumunu depodaki `.dolphin.yml` dosyasına yazar; Dolphin bu dosyayı
-varsayılan daldan okuyup **Gidişat** ve **Görevler** sekmelerinde, ilerlemeyi de ana sayfada
-gösterir. Dolphin dosyayı değiştirmez, notlarına ve kendi görevlerine de dokunmaz.
-
-1. **Gidişat** sekmesinde **Dolphin'i bu depoya kur** düğmesine bas. Onaylarsan depoda bir pull
-   request açılır; ana dala doğrudan yazılmaz. Eklenen dosyalar:
-   - `.dolphin.yml` — boş durum dosyası (varsa dokunulmaz)
-   - `.claude/skills/dolphin/SKILL.md` ve `.agents/skills/dolphin/SKILL.md` — agent talimatı
-   - `AGENTS.md` / `CLAUDE.md` — işaretli kısa bir hatırlatma bloğu (mevcut içerik korunur)
-2. Pull request'i birleştir, sonra agent'ına şunu yaz:
-   *dolphin skill'ini kullanarak .dolphin.yml dosyasını doldur*.
-3. Değişikliği push et. Sekme açıldığında durum okunur.
-
-Aynı dosyalar terminalden de eklenebilir:
+## Development
 
 ```bash
-npx dolphinpm init            # dosyaları çalışma dizinine yazar, commit atmaz
-npx dolphinpm init --dry-run  # yalnızca neyin değişeceğini gösterir
+npm run dev    # development server
+npm test       # tests
+npm run lint   # ESLint
 ```
 
-Komutun kodu `src/cli`, npm paketi `packages/cli` altındadır; `npm run build:cli` ile derlenir.
-Hangi dosyaların yazılacağını buton da komut da `src/lib/dolphin/plan.ts` üzerinden belirler.
+The architecture, data model, tests and brand assets are described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Bug reports and ideas are welcome in [Issues](https://github.com/ynsmrtpc/dolphin-project-manager/issues).
 
-Dosya geçersizse son geçerli durum korunur ve hatalar yerleriyle listelenir. Biçim
-`src/lib/dolphin/format.ts`, kurulan metinler `src/lib/dolphin/templates.ts` içindedir; ikisi
-birlikte değişmeli (bir test skill'deki örneği ayrıştırıcıdan geçirir).
+## License
 
-## Testler
+[MIT](LICENSE)
 
-`npm test` 198 testi çalıştırır. Suit iki katmandan oluşur:
-
-**Saf mantık** — `.dolphin.yml` ayrıştırma, tarih biçimlendirme (SQLite'ın Z taşımayan eski
-damgaları dahil), token şifreleme, çeviri ve GitHub hata sınıflandırması.
-
-**Veritabanına dokunan mantık** — sunucu action'ları, şema göçleri, issue önbelleği,
-depo senkronu ve oturum yaşam döngüsü. Bunlar **gerçek SQLite** üzerinde çalışır:
-`src/test/setup.ts` her test dosyası için geçici bir `.db` açar, GitHub ve
-`next/*` bağımlılıkları taklit edilir. Böylece asıl risk taşıyan yerler —
-arşivleme, sahiplik kontrolleri (`WHERE user_id = ?`) ve silme zinciri — gerçekten çalıştırılarak doğrulanır.
-
-Kapsam `npm run test:coverage` ile görülebilir; hedef `src/lib` altındaki sunucu
-mantığıdır, arayüz bileşenleri bu suitin kapsamında değildir.
-
-## Veri modeli
-
-| Tablo | Açıklama |
-| --- | --- |
-| `users` | GitHub profili + access token |
-| `sessions` | Çerezdeki oturum anahtarı (30 gün) |
-| `repos` | Kullanıcının panoda görmeyi seçtiği depolar (`is_archived`, `missing_since`) |
-| `notes` | Repo bazlı notlar |
-| `todos` | Repo bazlı görevler (issue açıldıysa `issue_number` / `issue_url`) |
-| `issues` | GitHub issue/PR önbelleği (`repos.issues_synced_at` tazelik damgası) |
-
-Repo satırındaki `summary`, `summary_source` ve `summary_updated_at` kolonları özet
-alanını tutar; şema ilk açılışta otomatik güncellenir.
-
-Notlar ve görevler depoya `ON DELETE CASCADE` ile bağlıdır, ama depo seçimden
-çıkarıldığında **silinmez** — `is_archived` işaretlenir. Gerçek silme yalnızca arşiv
-bölümündeki açık onayla olur.
-
-Bir depo GitHub listesinden düşerse (silinmiş, devredilmiş ya da erişim kalkmış olabilir)
-depo tazelemesi onu `missing_since` ile işaretler; yine silmez. Panoda uyarı rozeti
-çıkar, **Repo seçimi** sayfasındaki *GitHub'da bulunamadı* bölümünden arşive alınabilir
-veya kalıcı silinebilir. Kayıp depolar kendiliğinden silinmez — geri gelebilirler.
-
-Arşive alınan depolar ise `ARCHIVE_RETENTION_DAYS` gün sonra kalıcı olarak silinir.
-Kalan süre arşiv listesinde her satırda yazar; geri getirilen deponun sayacı sıfırlanır.
-
-**Arşivleme ve silme** üç yerden yapılabilir: proje detayındaki **⋯** menüsü, *Repo seçimi*
-sayfasındaki arşiv ve *GitHub'da bulunamadı* bölümleri. Kalıcı silme her yerde aynı
-diyaloğu açar: işlemin geri alınamayacağını, kaç not/görev gideceğini ve GitHub'daki
-deponun silinmeyeceğini söyler, ardından onay için deponun tam adının
-(`owner/repo`) yazılmasını ister. Bu eşleşme sunucuda da kontrol edilir — yanlış
-bağlanmış bir arayüz silme yapamaz. Uzak liste boş dönerse ya da sayfa üst sınırına dayanırsa
-hiçbir şey işaretlenmez — geçici bir API hatası tüm depoları "silinmiş" göstermesin diye.
-
-Zaman damgaları her yerde ISO-8601/UTC yazılır (`lib/time.ts`); eski `datetime('now')`
-biçimindeki satırlar okunurken de doğru yorumlanır.
-
-## Dizin yapısı
-
-```
-src/
-  app/
-    api/auth/{login,callback,logout}/route.ts   GitHub OAuth akışı
-    login/page.tsx                              giriş ekranı
-    repos/page.tsx                              repo seçimi
-    projects/[id]/page.tsx                      proje detayı (gidişat/görevler/notlar/git)
-    page.tsx                                    anasayfa
-  components/
-    ui/        ortak sayfa başlığı / özet şeridi
-    shell/     uygulama kabuğu (üst gezinme, tema switch'i)
-    home/      proje listesi
-    repos/     repo seçim listesi
-    project/   gidişat, görevler, notlar, commit geçmişi
-    motion/    ortak animasyon ön ayarlari
-  cli/         `npx dolphinpm init` komutu
-  lib/
-    db.ts        SQLite bağlantısı + şema göçleri
-    crypto.ts    token şifreleme (AES-256-GCM)
-    session.ts   oturum yönetimi
-    github.ts    GitHub REST çağrıları + hata sınıflandırma
-    issues.ts    issue/PR önbelleği ve senkronu
-    dolphin/     .dolphin.yml biçimi, skill şablonları, kurulum ve okuma
-    repos.ts     depo meta verisi senkronu
-    time.ts      tek biçim zaman damgası
-    actions.ts   server action'lar
-    *.test.ts    birim testler
-packages/cli/                                   dolphinpm npm paketi
-scripts/run-next.mjs                            .env içindeki PORT ile next'i başlatır
-```
+<sub>Screenshots show sample data. DolphinPM is an independent project and is not affiliated with GitHub.</sub>

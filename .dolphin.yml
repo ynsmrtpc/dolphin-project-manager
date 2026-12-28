@@ -1,6 +1,6 @@
 # Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
 version: 1
-updated_at: 2026-12-27T14:43:21Z
+updated_at: 2026-12-28T07:02:17Z
 summary: |
   GitHub depolarını tek panoda takip etmeyi sağlayan proje yöneticisi. Her proje için
   **not**, **görev**, **commit geçmişi** ve **PR/issue** listesi sunar; projenin gidişatını
@@ -121,6 +121,10 @@ tasks:
     priority: high
     milestone: m3
     note: 0.1.0 sürümü yayımlandı ve npm'den indirilerek denendi.
+  - id: t23
+    title: README'yi iki dilli ürün tanıtımına çevirme
+    status: done
+    note: Teknik ayrıntılar docs/DEVELOPMENT.md dosyasına taşındı.
 decisions:
   - id: d1
     title: Kurulum önce uygulamadaki butonla, npx komutu sonra
