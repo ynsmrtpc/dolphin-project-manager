@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { Reveal } from "@/components/motion/Reveal";
+import { CloneMenu } from "@/components/project/CloneMenu";
 import {
   DolphinSection,
   DolphinTasksSection,
@@ -167,7 +168,7 @@ export default async function ProjectPage({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="relative flex shrink-0 items-center gap-2">
             <a
               href={repo.html_url}
               target="_blank"
@@ -177,6 +178,8 @@ export default async function ProjectPage({
               {t("common.github")}
               <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
             </a>
+
+            <CloneMenu fullName={repo.full_name} />
 
             <ProjectActions
               repo={{

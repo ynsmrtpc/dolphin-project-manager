@@ -97,6 +97,23 @@ export const tr = {
     neverSynced: "hiç güncellenmedi",
   },
 
+  attention: {
+    title: "İlgilenmen gerekenler",
+    showMore: "{count} tane daha göster",
+    invalidTitle: ".dolphin.yml dosyasında hata var",
+    staleTitle: "Durum dosyası koddan geride kalmış",
+    staleDetail: "dosya {time} güncellendi, sonrasında push var",
+    kind: {
+      invalid: "Hatalı dosya",
+      overdue: "Gecikti",
+      blocked: "Engellendi",
+      dueSoon: "Yaklaşıyor",
+      stale: "Eskimiş",
+      inProgress: "Yapılıyor",
+      highPriority: "Yüksek öncelik",
+    },
+  },
+
   projectList: {
     searchAria: "Projelerde ara",
     sortLabel: "Sırala",
@@ -182,6 +199,12 @@ export const tr = {
   },
 
   project: {
+    clone: "Klonla",
+    cloneHttps: "HTTPS adresi",
+    cloneSsh: "SSH adresi",
+    copy: "Kopyala",
+    copied: "Kopyalandı",
+    copyFailed: "Kopyalanamadı. Adres seçili; Ctrl+C ile kopyalayabilirsin.",
     actionsAria: "Diğer işlemler",
     archive: "Arşive al",
     archiveHint: "Panodan çıkar, notlar ve görevler kalsın",
@@ -203,7 +226,7 @@ export const tr = {
     staleWarning: "GitHub'dan tazelenemedi; son okunan durum gösteriliyor.",
     refreshTitle: ".dolphin.yml dosyasını şimdi oku",
     syncedAt: "{time} okundu",
-    fileUpdatedAt: "agent {time} güncelledi",
+    fileUpdatedAt: "dosya {time} güncellendi",
     invalidTitle: ".dolphin.yml dosyasında hata var",
     invalidKept: "Son geçerli durum gösteriliyor. Agent'ından şu hataları düzeltmesini iste:",
     invalidNone: "Durum gösterilemiyor. Agent'ından şu hataları düzeltmesini iste:",
@@ -256,10 +279,28 @@ export const tr = {
     highCount: "{count} yüksek",
     showMore: "{count} tane daha göster",
     tasksTitle: "Proje görevleri",
-    tasksHint: ".dolphin.yml dosyasından otomatik gelir; burada değiştirilmez.",
+    tasksHint: ".dolphin.yml dosyasından otomatik gelir. Tamamladığın görev dosyaya commit olarak yazılır.",
     tasksMissing: "Dolphin kurulduğunda görevler .dolphin.yml dosyasından otomatik gelir.",
     tasksUnavailable: ".dolphin.yml okunamadı ya da hatalı. Ayrıntı Gidişat sekmesinde.",
     openProgress: "Gidişat'a git",
+    complete: {
+      action: "{title} görevini tamamla",
+      title: "Görevi tamamla",
+      intro: "Görev .dolphin.yml dosyasında tamamlandı olarak işaretlenecek.",
+      commitNote:
+        "{branch} dalına senin adına bir commit atılır. Bu dala push gelince çalışan otomasyonlar varsa tetiklenir.",
+      pullNote: "Bilgisayarındaki kopyada çalışmaya devam etmeden önce git pull yap.",
+      submit: "Onaylıyorum, commit at",
+      completed: "Görev tamamlandı ve commit atıldı.",
+      alreadyDone: "Bu görev depoda zaten tamamlanmış.",
+      notFound: "Görev depodaki dosyada bulunamadı. Listeyi yenileyip tekrar dene.",
+      invalid: "Depodaki .dolphin.yml hatalı olduğu için değiştirilmedi. Önce hataları düzelt.",
+      unsupported: "Dosya güvenle değiştirilemedi. Görevi agent'ından tamamlamasını iste.",
+      conflict: "Dosya aynı anda başka bir yerden değişiyor. Biraz sonra tekrar dene.",
+      protected:
+        "Dal kuralları doğrudan commit atılmasına izin vermiyor. Değişikliği pull request ile yap.",
+      failed: "Görev tamamlanamadı. Bağlantını kontrol edip tekrar dene.",
+    },
     projectStatus: {
       planning: "Planlanıyor",
       active: "Devam ediyor",

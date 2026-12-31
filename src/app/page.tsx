@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FolderGit2, Settings2 } from "lucide-react";
 
+import { AttentionList } from "@/components/home/AttentionList";
 import { ProjectList, type ProjectRow } from "@/components/home/ProjectList";
 import { RefreshRepos } from "@/components/home/RefreshRepos";
 import { Reveal } from "@/components/motion/Reveal";
 import { MetaStrip, PageHeader } from "@/components/ui/PageHeader";
 import { purgeExpiredArchives } from "@/lib/archive";
+import { collectAttention, type AttentionSource } from "@/lib/attention";
 import { db } from "@/lib/db";
 import { overviewOf, type DolphinDocument } from "@/lib/dolphin/format";
 import { staleBoardRepos } from "@/lib/dolphin/sync";
@@ -41,6 +43,7 @@ export default async function HomePage() {
     .prepare(
       `SELECT r.id, r.full_name, r.name, r.owner, r.description, r.is_private,
               r.html_url, r.language, r.stars, r.pushed_at, r.missing_since, r.dolphin_data,
+              r.dolphin_errors,
               (SELECT COUNT(*) FROM notes n WHERE n.repo_id = r.id) AS note_count,
               (SELECT COUNT(*) FROM todos t WHERE t.repo_id = r.id AND t.done = 0) AS open_todos,
               (SELECT COUNT(*) FROM todos t WHERE t.repo_id = r.id AND t.done = 1) AS done_todos
@@ -48,12 +51,33 @@ export default async function HomePage() {
         WHERE r.user_id = ? AND r.is_archived = 0
         ORDER BY r.pushed_at DESC NULLS LAST, r.full_name`,
     )
-    .all(user.id) as (Omit<ProjectRow, "dolphin"> & { dolphin_data: string | null })[];
+    .all(user.id) as (Omit<ProjectRow, "dolphin"> & {
+    dolphin_data: string | null;
+    dolphin_errors: string | null;
+  })[];
 
-  const projects = rows.map<ProjectRow>(({ dolphin_data, ...row }) => {
-    const dolphin = dolphin_data
-      ? overviewOf(JSON.parse(dolphin_data) as DolphinDocument)
-      : null;
+  const urgentTodos = db
+    .prepare(
+      `SELECT t.id, t.repo_id, t.title
+         FROM todos t
+         JOIN repos r ON r.id = t.repo_id
+        WHERE r.user_id = ? AND r.is_archived = 0 AND t.done = 0 AND t.priority = 'high'
+        ORDER BY t.created_at DESC`,
+    )
+    .all(user.id) as { id: number; repo_id: number; title: string }[];
+
+  const attentionSources: AttentionSource[] = [];
+  const projects = rows.map<ProjectRow>(({ dolphin_data, dolphin_errors, ...row }) => {
+    const document = dolphin_data ? (JSON.parse(dolphin_data) as DolphinDocument) : null;
+    const dolphin = document ? overviewOf(document) : null;
+    attentionSources.push({
+      id: row.id,
+      name: row.name,
+      pushedAt: row.pushed_at,
+      document,
+      hasErrors: dolphin_errors !== null,
+      todos: urgentTodos.filter((todo) => todo.repo_id === row.id),
+    });
     return {
       ...row,
       dolphin,
@@ -115,6 +139,8 @@ export default async function HomePage() {
               { label: t("home.statNotes"), value: totals.notes },
             ]}
           />
+
+          <AttentionList items={collectAttention(attentionSources)} />
 
           <ProjectList projects={projects} />
         </>

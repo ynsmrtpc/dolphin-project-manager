@@ -47,7 +47,7 @@ When you work on several repositories, the code is on GitHub but the rest is sca
   <img src="docs/screenshots/en/todos.webp" alt="Tasks tab with project tasks on the left and personal tasks on the right">
 </picture>
 <h3>Tasks</h3>
-Project tasks from your agent on one side, your own prioritised tasks on the other. Edit in bulk, or turn a task into a GitHub issue.
+Project tasks from your agent on one side, your own prioritised tasks on the other. Complete a project task from the board, edit your own in bulk, or turn one into a GitHub issue.
 </td>
 <td width="50%" valign="top">
 <picture>
@@ -80,6 +80,8 @@ Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> to search projects, notes, t
 
 **Also included**
 
+- **What needs your attention.** Blocked tasks, overdue milestones and outdated status files from all projects, at the top of the board
+- **Clone URLs** (HTTPS and SSH) one click away on the project page
 - **Pull requests and issues** with labels, comment counts and an open/closed filter
 - **Public and private repositories**, including those of your organisations
 - **Safe archiving.** A repository you deselect goes to the archive with its notes and tasks, and comes back with them. Permanent deletion asks you to type the repository name.
@@ -214,7 +216,7 @@ There are no background jobs. Data is refreshed when you open a page and the cac
 
 - Notes, tasks and cached GitHub data are stored in your own SQLite file.
 - GitHub access tokens are encrypted with AES-256-GCM. For production, set `ENCRYPTION_KEY` so the key is not stored next to the database.
-- DolphinPM requests the `repo`, `read:user` and `read:org` scopes. GitHub has no read-only scope for private repositories in OAuth Apps, so `repo` also grants write access. The app writes to GitHub only when you confirm opening an issue or a setup pull request.
+- DolphinPM requests the `repo`, `read:user` and `read:org` scopes. GitHub has no read-only scope for private repositories in OAuth Apps, so `repo` also grants write access. The app writes to GitHub only when you confirm it: opening an issue, opening a setup pull request, or completing a project task, which commits to `.dolphin.yml` on the default branch.
 - Anyone with a GitHub account can sign in to an instance they can reach, and each user sees only their own data. If yours is for private use, restrict access at your network or reverse proxy.
 
 ## Development

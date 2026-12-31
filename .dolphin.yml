@@ -1,6 +1,6 @@
 # Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
 version: 1
-updated_at: 2026-12-28T07:02:17Z
+updated_at: 2026-12-31T11:41:09Z
 summary: |
   GitHub depolarını tek panoda takip etmeyi sağlayan proje yöneticisi. Her proje için
   **not**, **görev**, **commit geçmişi** ve **PR/issue** listesi sunar; projenin gidişatını
@@ -103,9 +103,9 @@ tasks:
     note: Kurulum butonuyla aynı dosya planını kullanıyor. Paket packages/cli altında.
   - id: t19
     title: Dolphin'de tamamlanan görevi .dolphin.yml dosyasına geri yazma
-    status: todo
+    status: done
     priority: low
-    note: Fikir aşamasında. Çakışma riski nedeniyle sona bırakıldı.
+    note: Onaydan sonra ana dala commit atar. Dosya arada değiştiyse yeniden okuyup dener.
   - id: t20
     title: Görevler sekmesini .dolphin.yml dosyasından doldurma
     status: done
@@ -125,6 +125,17 @@ tasks:
     title: README'yi iki dilli ürün tanıtımına çevirme
     status: done
     note: Teknik ayrıntılar docs/DEVELOPMENT.md dosyasına taşındı.
+  - id: t24
+    title: Ana sayfada ilgilenilmesi gerekenler bölümü
+    status: done
+    note: Ayrı bir dashboard yerine proje listesinin üstüne eklendi.
+  - id: t25
+    title: Proje sayfasından clone adreslerini kopyalama
+    status: done
+  - id: t26
+    title: Güncellenen skill metniyle dolphinpm paketinin yeni sürümünü yayımlama
+    status: todo
+    note: Skill artık dosyayı düzenlemeden önce uzaktaki değişiklikleri çekmeyi söylüyor.
 decisions:
   - id: d1
     title: Kurulum önce uygulamadaki butonla, npx komutu sonra
@@ -142,6 +153,14 @@ decisions:
     title: TODO.md aktarımı kaldırıldı
     date: 2026-12-23
     reason: Görevler .dolphin.yml dosyasından otomatik geliyor.
+  - id: d5
+    title: Ayrı dashboard yerine ana sayfada ilgilenilmesi gerekenler bölümü
+    date: 2026-12-31
+    reason: Projelere ulaşmayı uzatmadan neye bakılacağını gösteriyor.
+  - id: d6
+    title: Görev tamamlama pull request açmaz, onayla ana dala commit atar
+    date: 2026-12-31
+    reason: Her görev için pull request açmak kullanışsız; değişiklik tek alanla sınırlı.
 risks:
   - id: r2
     title: Agent dosyayı güncellemeyi unutursa durum eskir

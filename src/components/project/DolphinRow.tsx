@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleAlert, CircleCheck, CircleDashed, CircleDot } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, CircleDashed, CircleDot } from "lucide-react";
 
 import type { DolphinTask, TaskStatus } from "@/lib/dolphin/format";
 import { useT } from "@/lib/i18n/client";
@@ -19,9 +19,12 @@ const PAGE_SIZE = 10;
 export function TaskList({
   tasks,
   milestones,
+  onComplete,
 }: {
   tasks: DolphinTask[];
   milestones: Map<string, string>;
+  /** Verilirse her satirda tamamlama dugmesi cikar. */
+  onComplete?: (task: DolphinTask) => void;
 }) {
   const t = useT();
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -35,6 +38,7 @@ export function TaskList({
           task={task}
           milestone={task.milestone ? milestones.get(task.milestone) : undefined}
           detailed
+          onComplete={onComplete}
         />
       ))}
       {hidden > 0 ? (
@@ -56,11 +60,13 @@ export function TaskRow({
   task,
   milestone,
   detailed = false,
+  onComplete,
 }: {
   task: DolphinTask;
   milestone?: string;
   /** Agent'in goreve yazdigi notu da gosterir. */
   detailed?: boolean;
+  onComplete?: (task: DolphinTask) => void;
 }) {
   const t = useT();
   const meta = [
@@ -79,6 +85,19 @@ export function TaskRow({
           : null
       }
       detail={detailed ? task.note : null}
+      action={
+        onComplete ? (
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs btn-square -my-0.5 shrink-0 text-base-content/45 hover:text-success"
+            aria-label={t("dolphin.complete.action", { title: task.title })}
+            title={t("dolphin.complete.title")}
+            onClick={() => onComplete(task)}
+          >
+            <Check className="size-3.5" aria-hidden="true" />
+          </button>
+        ) : null
+      }
     />
   );
 }
@@ -89,12 +108,14 @@ export function Row({
   meta,
   warning,
   detail,
+  action,
 }: {
   status?: TaskStatus;
   title: string;
   meta?: string | null;
   warning?: string | null;
   detail?: string | null;
+  action?: React.ReactNode;
 }) {
   const t = useT();
   const mark = status ? STATUS_ICON[status] : null;
@@ -121,6 +142,7 @@ export function Row({
           {meta}
         </span>
       ) : null}
+      {action}
     </li>
   );
 }

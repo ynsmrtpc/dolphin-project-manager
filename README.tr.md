@@ -47,7 +47,7 @@ Birden çok repoyla çalışırken kod GitHub'da durur ama gerisi dağılır: en
   <img src="docs/screenshots/tr/todos.webp" alt="Solda proje görevleri, sağda kişisel görevlerin olduğu Görevler sekmesi">
 </picture>
 <h3>Görevler</h3>
-Bir yanda agent'ın yazdığı proje görevleri, diğer yanda öncelik verdiğin kendi görevlerin. Toplu düzenle veya bir görevden GitHub issue'su aç.
+Bir yanda agent'ın yazdığı proje görevleri, diğer yanda öncelik verdiğin kendi görevlerin. Proje görevini panodan tamamla, kendi görevlerini toplu düzenle veya birinden GitHub issue'su aç.
 </td>
 <td width="50%" valign="top">
 <picture>
@@ -80,6 +80,8 @@ Commit'leri dal dal gez. Birini açınca tam mesajını, istatistiklerini ve dos
 
 **Ayrıca**
 
+- **İlgilenmen gerekenler.** Tüm projelerdeki engellenen görevler, geciken kilometre taşları ve eskimiş durum dosyaları panonun en üstünde
+- **Clone adresleri** (HTTPS ve SSH) proje sayfasında tek tıkla kopyalanır
 - Etiketleri, yorum sayıları ve açık/kapalı filtresiyle **pull request ve issue listesi**
 - Organizasyonlarındakiler dahil **public ve private repolar**
 - **Güvenli arşiv.** Seçimden çıkardığın repo, notları ve görevleriyle arşive gider ve onlarla geri gelir. Kalıcı silme için reponun adını yazman istenir.
@@ -214,7 +216,7 @@ Arka planda çalışan zamanlanmış iş yoktur. Veri, önbellek eskidiğinde sa
 
 - Notlar, görevler ve GitHub'dan önbelleğe alınan veriler kendi SQLite dosyanda durur.
 - GitHub erişim token'ları AES-256-GCM ile şifrelenir. Canlı ortamda `ENCRYPTION_KEY` tanımla ki anahtar veritabanının yanında durmasın.
-- DolphinPM `repo`, `read:user` ve `read:org` izinlerini ister. GitHub'ın OAuth App'lerde private repolar için salt okunur bir izni olmadığından `repo` yazma yetkisi de verir. Uygulama GitHub'a yalnızca sen bir issue veya kurulum pull request'i açmayı onayladığında yazar.
+- DolphinPM `repo`, `read:user` ve `read:org` izinlerini ister. GitHub'ın OAuth App'lerde private repolar için salt okunur bir izni olmadığından `repo` yazma yetkisi de verir. Uygulama GitHub'a yalnızca sen onayladığında yazar: issue açarken, kurulum pull request'i açarken veya bir proje görevini tamamlarken. Görev tamamlamak, varsayılan daldaki `.dolphin.yml` dosyasına commit atar.
 - Uygulamaya erişebilen ve GitHub hesabı olan herkes giriş yapabilir; her kullanıcı yalnızca kendi verisini görür. Yalnızca kendin kullanacaksan erişimi ağ veya ters vekil düzeyinde kısıtla.
 
 ## Geliştirme

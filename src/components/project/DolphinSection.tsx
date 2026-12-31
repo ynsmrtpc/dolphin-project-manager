@@ -33,7 +33,15 @@ export async function DolphinSection({ token, repo }: Props) {
 /** Gorevler sekmesinin durum dosyasindan gelen kismi. */
 export async function DolphinTasksSection({ token, repo }: Props) {
   const { state, warning } = await loadDolphin(token, repo);
-  return <DolphinTasks repoId={repo.id} state={state} warning={warning} />;
+  return (
+    <DolphinTasks
+      repoId={repo.id}
+      repoFullName={repo.full_name}
+      branch={repo.default_branch}
+      state={state}
+      warning={warning}
+    />
+  );
 }
 
 /** Sekme sayaci: dosyadaki acik gorevler + kullanicinin kendi acik gorevleri. */

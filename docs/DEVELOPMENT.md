@@ -37,7 +37,7 @@ src/
   components/
     ui/        shared page header
     shell/     app shell: top bar, theme switch, command palette
-    home/      project list
+    home/      attention list, project list
     repos/     repository picker, archive, missing repositories
     project/   tabs of the project page
     motion/    shared animation presets
@@ -48,7 +48,8 @@ src/
     session.ts   sessions
     github.ts    GitHub REST calls and error classification
     issues.ts    issue and pull request cache
-    dolphin/     .dolphin.yml format, skill templates, installation and reading
+    dolphin/     .dolphin.yml format, skill templates, installation, reading and completing tasks
+    attention.ts items that need attention across all projects
     repos.ts     repository metadata sync
     time.ts      single timestamp format
     actions.ts   server actions
@@ -85,7 +86,9 @@ Timestamps are written as ISO-8601 in UTC (`lib/time.ts`). Older rows in the `da
 - The install button and the `npx` command both use `src/lib/dolphin/plan.ts` to decide which files to write.
 - If the file is invalid, the last valid status is kept and the errors are listed with their location.
 - Repositories without the file are checked again from the board only after a new push.
-- DolphinPM does not change `.dolphin.yml`, and reading it does not affect the user's own notes and tasks.
+- Reading `.dolphin.yml` does not affect the user's own notes and tasks.
+- The only change DolphinPM makes to the file is completing a task, after the user confirms. `edit.ts` replaces just the `status` and `updated_at` values, so comments and formatting survive, and refuses the edit if the re-parsed result differs in any other way. `complete.ts` commits it to the default branch with the version (`sha`) it read; if the file changed in between, it reads again and retries.
+- `src/lib/attention.ts` builds the "Needs your attention" list on the board from saved data only, without GitHub requests.
 
 ## Tests
 

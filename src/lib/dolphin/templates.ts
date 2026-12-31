@@ -47,7 +47,9 @@ Do this when the file is missing or its \`tasks\` list is empty.
 
 ## Update
 
-1. Read the current file first.
+1. Read the current file first. The owner can complete tasks in Dolphin, which commits
+   to this file on the default branch: if the remote has newer commits, pull them before
+   you edit.
 2. Change only what your work changed: set task statuses, add tasks you discovered,
    record decisions, and refresh \`focus\`.
 3. Set \`updated_at\` to the current UTC time. Get it from the system clock.

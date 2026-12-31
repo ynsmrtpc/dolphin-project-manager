@@ -298,6 +298,46 @@ export function fetchFile(token: string, fullName: string, path: string) {
   return fetchRaw(token, `/repos/${fullName}/contents/${path}`);
 }
 
+export type FileVersion = { content: string; sha: string };
+
+/** Varsayilan daldaki dosyanin icerigi ve surumu; dosya yoksa null. */
+export async function fetchFileVersion(
+  token: string,
+  fullName: string,
+  path: string,
+): Promise<FileVersion | null> {
+  try {
+    const file = await ghFetch<{ content: string; sha: string }>(
+      `/repos/${fullName}/contents/${path}`,
+      token,
+    );
+    return { content: Buffer.from(file.content, "base64").toString("utf8"), sha: file.sha };
+  } catch (error) {
+    if (error instanceof GithubError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/**
+ * Var olan dosyayi varsayilan dalda tek commit'le degistirir. `sha` okunan
+ * surumdur; dosya o zamandan beri degistiyse GitHub yazmayi 409 ile reddeder.
+ */
+export function updateFile(
+  token: string,
+  fullName: string,
+  input: { path: string; content: string; sha: string; message: string },
+) {
+  return ghFetch<unknown>(`/repos/${fullName}/contents/${input.path}`, token, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: input.message,
+      content: Buffer.from(input.content, "utf8").toString("base64"),
+      sha: input.sha,
+    }),
+  });
+}
+
 /* ---------------------- Dal ve pull request (yazma) ---------------------- */
 
 function sendJson<T>(token: string, path: string, body: unknown) {

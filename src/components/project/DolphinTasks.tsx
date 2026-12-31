@@ -3,23 +3,29 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
+import { useCompleteTask } from "@/components/project/CompleteTaskDialog";
 import { DolphinRefresh } from "@/components/project/DolphinRefresh";
 import { TaskList } from "@/components/project/DolphinRow";
 import { STATUS_ORDER, sortTasks } from "@/lib/dolphin/format";
 import type { DolphinState } from "@/lib/dolphin/sync";
 import { useT } from "@/lib/i18n/client";
 
-/** `.dolphin.yml` dosyasindaki gorevler. Dosyayi agent yazar; burada yalnizca okunur. */
+/** `.dolphin.yml` dosyasindaki gorevler. Dosyayi agent yazar; buradan yalnizca tamamlanabilir. */
 export function DolphinTasks({
   repoId,
+  repoFullName,
+  branch,
   state,
   warning,
 }: {
   repoId: number;
+  repoFullName: string;
+  branch: string;
   state: DolphinState;
   warning: string | null;
 }) {
   const t = useT();
+  const { ask, dialog } = useCompleteTask({ repoId, repoFullName, branch });
   const { document, issues, syncedAt } = state;
   const tasks = sortTasks(document?.tasks ?? []);
   const milestones = new Map(document?.milestones.map((item) => [item.id, item.title]));
@@ -66,7 +72,11 @@ export function DolphinTasks({
                   />
                 </summary>
                 <div className="border-t border-base-300">
-                  <TaskList tasks={group} milestones={milestones} />
+                  <TaskList
+                    tasks={group}
+                    milestones={milestones}
+                    onComplete={status === "done" || unreadable ? undefined : ask}
+                  />
                 </div>
               </details>
             );
@@ -77,6 +87,8 @@ export function DolphinTasks({
       {tasks.length > 0 ? (
         <p className="text-[11.5px] text-base-content/45">{t("dolphin.tasksHint")}</p>
       ) : null}
+
+      {dialog}
     </section>
   );
 }

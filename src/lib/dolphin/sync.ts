@@ -30,15 +30,15 @@ export async function syncDolphin(token: string, repo: RepoRow) {
   if (source === null) {
     // GitHub erisim kalkinca da 404 doner. Depo gorunmuyorsa burasi firlatir ve veri korunur.
     if (repo.dolphin_data) await fetchRepo(token, repo.full_name);
-    save(repo.id, null, []);
+    saveDolphin(repo.id, null, []);
     return;
   }
 
   const result = parseDolphinFile(source);
   if (result.ok) {
-    save(repo.id, JSON.stringify(result.document), []);
+    saveDolphin(repo.id, JSON.stringify(result.document), []);
   } else {
-    save(repo.id, undefined, result.issues);
+    saveDolphin(repo.id, undefined, result.issues);
   }
 }
 
@@ -90,7 +90,7 @@ export async function syncDolphinBoard(user: Pick<UserRow, "id" | "access_token"
 }
 
 /** `data` undefined ise son gecerli icerige dokunulmaz. */
-function save(repoId: number, data: string | null | undefined, issues: DolphinIssue[]) {
+export function saveDolphin(repoId: number, data: string | null | undefined, issues: DolphinIssue[]) {
   const errors = issues.length > 0 ? JSON.stringify(issues) : null;
 
   if (data === undefined) {

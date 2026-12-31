@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { db, type RepoRow } from "@/lib/db";
+import { completeDolphinTask } from "@/lib/dolphin/complete";
 import { installDolphin } from "@/lib/dolphin/install";
 import { syncDolphin, syncDolphinBoard } from "@/lib/dolphin/sync";
 import { nowIso } from "@/lib/time";
@@ -440,6 +441,43 @@ export async function installDolphinSkill(repoId: number) {
       message: denied
         ? t("dolphin.noPermission")
         : githubErrorMessage(t, error, t("dolphin.installFailed")),
+    };
+  }
+}
+
+/**
+ * Durum dosyasindaki gorevi tamamlandi yapar ve varsayilan dala commit atar.
+ * GitHub'da yazma yapar; her zaman kullanici onayiyla calisir.
+ */
+export async function completeProjectTask(repoId: number, taskId: string) {
+  const user = await requireUser();
+  const repo = await ownedRepo(repoId);
+  const t = await getT();
+
+  try {
+    const outcome = await completeDolphinTask(
+      user.access_token,
+      repo,
+      taskId,
+      `chore: mark ${taskId} as done in .dolphin.yml`,
+    );
+    const ok = outcome === "completed" || outcome === "alreadyDone";
+    if (ok) {
+      revalidatePath(`/projects/${repo.id}`);
+      revalidatePath("/");
+    }
+    return { ok, message: t(`dolphin.complete.${outcome}`) };
+  } catch (error) {
+    const denied =
+      error instanceof GithubError &&
+      !error.rateLimited &&
+      (error.status === 403 || error.status === 404);
+
+    return {
+      ok: false,
+      message: denied
+        ? t("dolphin.noPermission")
+        : githubErrorMessage(t, error, t("dolphin.complete.failed")),
     };
   }
 }
