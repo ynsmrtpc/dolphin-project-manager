@@ -1,6 +1,6 @@
 # Project status, read by Dolphin. Maintained by AI agents using the "dolphin" skill.
 version: 1
-updated_at: 2026-12-31T11:41:09Z
+updated_at: 2026-12-31T12:00:06Z
 summary: |
   GitHub depolarını tek panoda takip etmeyi sağlayan proje yöneticisi. Her proje için
   **not**, **görev**, **commit geçmişi** ve **PR/issue** listesi sunar; projenin gidişatını
@@ -134,8 +134,8 @@ tasks:
     status: done
   - id: t26
     title: Güncellenen skill metniyle dolphinpm paketinin yeni sürümünü yayımlama
-    status: todo
-    note: Skill artık dosyayı düzenlemeden önce uzaktaki değişiklikleri çekmeyi söylüyor.
+    status: done
+    note: 0.1.1 sürümü yayımlandı ve npm'den indirilerek denendi.
 decisions:
   - id: d1
     title: Kurulum önce uygulamadaki butonla, npx komutu sonra

@@ -1,6 +1,6 @@
 {
   "name": "dolphinpm",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Add Dolphin project status tracking for AI agents to a git repository",
   "keywords": [
     "ai-agents",
